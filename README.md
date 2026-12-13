@@ -9,9 +9,9 @@ GitHub 上每天新建的仓库有上千个，能用的没几个。官方 Trendi
 单人自建，纯 Python 标准库 + 原生 JS，没有数据库，没有构建步骤，没有 npm install。
 
 <p>
-  <img src="docs/screens/daily.png" width="31%" alt="今日新增">
-  <img src="docs/screens/useful.png" width="31%" alt="好用榜">
-  <img src="docs/screens/detail.png" width="31%" alt="详情页">
+  <img src="docs/screens/daily.webp" width="31%" alt="今日新增">
+  <img src="docs/screens/useful.webp" width="31%" alt="好用榜">
+  <img src="docs/screens/detail.webp" width="31%" alt="详情页">
 </p>
 
 ## 它解决的三个具体问题
