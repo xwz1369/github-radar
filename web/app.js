@@ -408,28 +408,19 @@ async function openRepo(id, fromHistory) {
   $('#sheet').hidden = false;
   body.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
   body.querySelectorAll('[data-mirror]').forEach((btn) => {
-    btn.onclick = async () => {
+    btn.onclick = () => {
       const id = btn.dataset.mirror;
-      // window.open 必须留在点击这一瞬间：手机浏览器把 await 之后才发生的弹窗
-      // 当成自动广告拦掉，表现就是「点镜像打开没反应、跳不出去」。
-      // 所以先同步开一个空窗口占住用户手势，探测完再把地址塞进去。
-      const win = window.open('', '_blank');
-      btn.textContent = '找一个能开的…';
-      const url = await pickMirror(id);
-      btn.textContent = '镜像打开';
-      if (url) {
-        if (win) {
-          try { win.location.replace(url); }
-          catch { win.location.href = url; }
-        } else {
-          window.open(url, '_blank', 'noreferrer');
-        }
-      }
-      else {
-        if (win) { try { win.close(); } catch {} }
-        try { await navigator.clipboard.writeText(`https://github.com/${id}`); } catch { window.prompt('复制这个链接：', `https://github.com/${id}`); }
-        btn.textContent = '都连不上，已复制';
-        setTimeout(() => { btn.textContent = '镜像打开'; }, 2400);
+      // 手机浏览器只认「点击这一瞬间」的跳转：任何 await 之后的 window.open
+      // 都被当广告拦掉，预开空窗口再改地址在 Chrome Android 上也会留在空白页。
+      // 所以这里同步、直接打开地址；探测只放到后台，用来给下一次挑更好的镜像。
+      const list = [MIRROR_CACHE.get(id)].concat(mirrorUrls(id)).filter(Boolean);
+      const target = list[0];
+      const win = window.open(target, '_blank', 'noreferrer');
+      if (!win) location.href = target;
+      if (!MIRROR_CACHE.has(id)) {
+        pickMirror(id).then((hit) => {
+          if (hit && hit !== target) MIRROR_CACHE.set(id, hit);
+        }).catch(() => {});
       }
     };
   });
