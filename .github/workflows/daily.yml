@@ -1,0 +1,53 @@
+name: daily-refresh
+
+# 每天北京时间 08:00（UTC 00:00）自动采集并重发静态页。
+# 手动触发：Actions 页面点 Run workflow，或 `gh workflow run daily-refresh`。
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 采集过去 48 小时
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 radar.py 48
+
+      - name: 起本地服务并打包静态页
+        run: |
+          python3 server.py &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8848/api/status >/dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8848/api/status >/dev/null || { echo "服务没起来"; exit 1; }
+          python3 build_offline.py
+          ls -l dist/radar-offline.html
+
+      - name: 发布到 gh-pages
+        run: |
+          cd dist
+          cp radar-offline.html index.html
+          touch .nojekyll
+          git init -q
+          git add -A
+          git -c user.email=actions@github.com -c user.name=github-actions \
+              commit -qm "静态快照 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages

@@ -21,6 +21,17 @@ DATA = os.path.join(ROOT, "data")
 API = "https://api.github.com"
 UA = "github-radar/1.0 (+local)"
 
+# 可选令牌：本地不设走匿名配额（搜索 10 次/分钟），CI 里用 actions 的 GITHUB_TOKEN
+# 可以把配额提到 5000 次/小时，避免因为共用出口 IP 被限流。
+TOKEN = (os.environ.get("RADAR_GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+
+
+def gh_headers(accept: str = "application/vnd.github+json"):
+    h = {"User-Agent": UA, "Accept": accept}
+    if TOKEN:
+        h["Authorization"] = f"Bearer {TOKEN}"
+    return h
+
 # —— 分类词表：命中即归类，顺序即优先级 ——
 CATEGORY_RULES = [
     # 顺序即优先级：先匹配到的赢，所以具体的排前面，宽泛的排后面
@@ -50,7 +61,7 @@ DIFF_HARD = "需要开发环境"
 
 
 def http_json(url: str, timeout: int = 25):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"})
+    req = urllib.request.Request(url, headers=gh_headers())
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
