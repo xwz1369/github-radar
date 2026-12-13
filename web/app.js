@@ -366,6 +366,7 @@ async function openRepo(id) {
 async function readmeText(it) {
   try {
     const r = await fetch(`/api/readme?id=${encodeURIComponent(it.id)}`);
+    if (!r.ok) throw new Error('no-backend');   // 静态版/离线包会 404，别把错误页当 README
     const t = await r.text();
     if (t && !t.startsWith('__ERROR__') && t.trim().length > 20 && !/^\s*\{/.test(t)) return t;
   } catch { /* 静态版没有后端，继续往下 */ }
