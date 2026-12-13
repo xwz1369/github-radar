@@ -47,7 +47,7 @@ function mirrorUrls(id) {
   return c ? [`${c}/https://github.com/${id}`, ...list] : list;
 }
 
-function probe(url, ms = 2600) {
+function probe(url, ms = 2000) {
   return new Promise((resolve) => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => { ctrl.abort(); resolve(false); }, ms);
@@ -410,11 +410,23 @@ async function openRepo(id, fromHistory) {
   body.querySelectorAll('[data-mirror]').forEach((btn) => {
     btn.onclick = async () => {
       const id = btn.dataset.mirror;
+      // window.open 必须留在点击这一瞬间：手机浏览器把 await 之后才发生的弹窗
+      // 当成自动广告拦掉，表现就是「点镜像打开没反应、跳不出去」。
+      // 所以先同步开一个空窗口占住用户手势，探测完再把地址塞进去。
+      const win = window.open('', '_blank');
       btn.textContent = '找一个能开的…';
       const url = await pickMirror(id);
       btn.textContent = '镜像打开';
-      if (url) window.open(url, '_blank', 'noreferrer');
+      if (url) {
+        if (win) {
+          try { win.location.replace(url); }
+          catch { win.location.href = url; }
+        } else {
+          window.open(url, '_blank', 'noreferrer');
+        }
+      }
       else {
+        if (win) { try { win.close(); } catch {} }
         try { await navigator.clipboard.writeText(`https://github.com/${id}`); } catch { window.prompt('复制这个链接：', `https://github.com/${id}`); }
         btn.textContent = '都连不上，已复制';
         setTimeout(() => { btn.textContent = '镜像打开'; }, 2400);
