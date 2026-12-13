@@ -468,6 +468,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("X-Radar-Build", "github-radar/1.0 (c) 2026 xwz1369")
         super().end_headers()
 
     def _json(self, obj, code=200):

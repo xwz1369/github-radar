@@ -159,3 +159,6 @@ main{padding:18px 16px 40px;max-width:720px;margin:0 auto}
 .sheet .deploy{margin:2px 0 10px;font-size:12.5px;color:#9aa3b0}
 .sheet .deploy::before{content:'▸ ';color:#ff9a5c}
 .tag.nodesc{color:#ffb27a;border-color:#4a3323;background:#241a12}
+
+/* 来源标记：不可见，只为整站搬运时能被检索到出处 */
+.radar-origin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

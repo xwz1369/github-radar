@@ -1,0 +1,46 @@
+GitHub 雷达 · 原始出处记录
+================================
+
+作者：xwz1369
+仓库：github-radar
+首次公开发布：2026-12-13 13:14:14 +0800（GitHub 提交 0bd4f29ba3baed1f5752ff422f4492cc65d6e885）
+
+用途
+----
+这份文件是「谁先做的」的时间证据。Git 提交时间由 GitHub 保存，历史不可回溯修改；
+下面的文件指纹与某一时点的源码一一对应。若有人宣称本项目为其原创，
+可比对提交历史、提交时间与下列指纹。
+
+时间线
+------
+0bd4f29  2026-12-13 13:14:14 +0800  首次公开：每日雷达 + 好用榜 + 投票
+70d574f  2026-12-13 13:15:13 +0800  截图改 webp，仓库瘦身
+8f53611  2026-12-13 13:24:51 +0800  复查补修：成对功能只改一半的八处 + 刷新改异步
+
+页面来源标记
+------------
+web/index.html 内含不可见标记 radar-origin:xwz1369/github-radar；
+HTTP 响应头 X-Radar-Build: github-radar/1.0 (c) 2026 xwz1369。
+两者都不采集访客信息，仅用于整站搬运时确认出处。
+
+如何校验
+--------
+  git log --format="%H %ad %s" --date=iso
+  sha256sum server.py radar.py web/app.js web/index.html README.md
+
+主张出处时怎么写
+----------------
+该站点与代码首次公开于 2026-12-13，GitHub 提交 0bd4f29，作者 xwz1369；
+对方若为 fork，GitHub 的 fork 网络会显示上游；若为整站搬运，页面内保留的
+radar-origin 标记与 X-Radar-Build 响应头可直接比对。
+
+文件指纹（2026-12-13 采集）
+--------------------------
+eedb855dd5c6f6f0cda0888f4b79cd889c5d5d7ec393479fe30ce33712ce2738  server.py
+aede0f99e0519e0d54a918f49f716cd8ba93fa1911ad2467ebec2e44654feb55  radar.py
+a00bacc4da6ab88fba55fb370844e52a24e6f1fe5742e60e41f1974e458ae61e  web/app.js
+de8df6829e69a6ac221c8fbd32ca03e99eda03a5c88059c5b34ae6046d3ea20f  web/index.html
+efe201727e2c27147f2f3d4c408bab3c1f8f36470a77237fcdc0ed703dfb3e43  web/style.css
+a05649d474acc5a3697279872d8237aa12aadf6686b9acde0c9db73a6992c7fa  README.md
+40d58d86d26eeb5221e9b22c71487e17af34a7d2f46648a28b2f950cd234ac11  data/cards.json
+d242a9c14b9acf8d4928d241556f2b2030ddd57c724aa98477339ed8dda8adcf  data/useful.json
