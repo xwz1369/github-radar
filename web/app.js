@@ -1,0 +1,395 @@
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => n == null ? '—' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+
+const VIEWS = {
+  daily: {
+    sub: '每天 08:00 更新 · 只看过去 48 小时新出现的',
+    title: '别再瞎逛 GitHub 了',
+    hero: '每天新增的开源仓库，人工整理成一句话能看懂的样子。',
+    ph: '搜你想解决的问题，比如 剪贴板 / PDF / 越狱',
+    foot: '数据来自 GitHub Search API · 卡片为人工整理，未整理项标注原描述',
+    api: '/api/feed',
+  },
+  useful: {
+    sub: '不按创建时间筛 · 只收反复用得上的那些',
+    title: '真正用得上的，留在这里',
+    hero: '老仓库也值得被翻出来：这里收的是长期好用、经得起用的东西。',
+    ph: '找你想要的能力，比如 PDF / 传文件 / 笔记 / 录屏',
+    foot: '好用榜由人工挑选 · star 数实时从 GitHub 读取，读不到就不显示',
+    api: '/api/useful',
+  },
+};
+
+const state = { view: 'daily', q: '', cat: '全部', sort: 'star' };
+const voted = JSON.parse(localStorage.getItem('radar_voted') || '{}');
+const DEV = (() => {
+  let d = localStorage.getItem('radar_dev');
+  if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem('radar_dev', d); }
+  return d;
+})();
+
+function setView(v) {
+  state.view = v; state.cat = '全部'; state.sort = 'star';
+  const c = VIEWS[v];
+  $('#brandSub').textContent = c.sub;
+  $('#heroTitle').textContent = c.title;
+  $('#heroSub').textContent = c.hero;
+  $('#q').placeholder = c.ph;
+  $('#footNote').textContent = c.foot;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+  document.querySelectorAll('.sortbtns button').forEach((b) => b.classList.toggle('on', b.dataset.sort === 'star'));
+  const tBtn = document.querySelector('.sortbtns button[data-sort=new]');
+  if (tBtn) tBtn.style.display = v === 'useful' ? 'none' : '';
+  if (v === 'useful') state.sort = 'star';
+  load();
+}
+
+async function load() {
+  const c = VIEWS[state.view];
+  const url = `${c.api}?q=${encodeURIComponent(state.q)}&cat=${encodeURIComponent(state.cat)}&sort=${state.sort}&dev=${encodeURIComponent(DEV)}`;
+  let d;
+  try {
+    const r = await fetch(url);
+    d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || r.status);
+  } catch (err) {
+    $('#empty').hidden = false;
+    $('#empty').textContent = `加载失败：${err.message}。稍后重试，或刷新页面。`;
+    $('#feed').innerHTML = '';
+    $('#hot48').hidden = true;
+    return;
+  }
+  renderMeta(d.meta, d.items);
+  renderCats(d.cats, d.meta.cat_counts);
+  renderHot48(d.hot48);
+  renderFeed(d.items);
+}
+
+function renderBanner(m) {
+  const el = $('#banner');
+  if (m && m.rotate_due) {
+    el.innerHTML = `<b>好用榜该换新一年的了</b> · 现在还是 ${esc(m.year || '')} 版（${esc(String(m.updated_at || '').slice(0, 10))} 整理）。把近一年真正用得上的换进去，旧版已在 data/useful-archive/ 留档。`;
+    el.hidden = false;
+    return;
+  }
+  if (m && m.last_failed) {
+    el.innerHTML = `<b>今天的采集没跑成</b> · 上次尝试 ${esc(String(m.last_attempt || '').replace('T', ' ').slice(5, 16))}，报错：${esc(m.last_error || '未知')}。下面是最近一次成功（${esc(String(m.last_success || '').slice(5, 16))}）的数据，还能看，但新仓库暂时进不来。`;
+    el.hidden = false;
+    return;
+  }
+  if (!m || !m.stale) { el.hidden = true; return; }
+  const when = m.last_success ? String(m.last_success).replace('T', ' ').slice(5, 16) : '未知时间';
+  const why = m.last_error ? `采集报错：${m.last_error}` : `已经 ${m.age_hours ?? '?'} 小时没更新`;
+  el.innerHTML = `<b>这份数据不是今天的</b> · 最近一次成功是 ${esc(when)}。${esc(why)}。下面的榜单照旧可看，但新仓库还没进来。`;
+  el.hidden = false;
+}
+
+function renderMeta(m, items) {
+  renderBanner(m);
+  if (state.view === 'daily') {
+    const c = m.counts || {};
+    $('#stats').innerHTML = `<b>${c.listed ?? 0}</b> 个今日上架<br>已过滤 ${c.filtered ?? 0}`;
+    $('#today').textContent = `${m.date} · 过去 ${m.window_hours} 小时新建`;
+    $('#gen').textContent = '生成于 ' + String(m.generated_at || '').replace('T', ' ').slice(0, 16);
+  } else {
+    const total = (m.counts && m.counts.listed) || items.length;
+    $('#stats').innerHTML = `<b>${total}</b> 个长期好用<br>${m.year ? m.year + ' 版' : '人工挑选'}`;
+    const tag = m.year ? `${m.year} 版` : '';
+    $('#today').textContent = (items.length === total ? `好用榜 · 共 ${total} 个` : `好用榜 · 筛出 ${items.length} / 共 ${total} 个`) + (tag ? ` · ${tag} · 每年换一次` : '');
+    $('#gen').textContent = m.generated_at ? 'star 更新于 ' + String(m.generated_at).replace('T', ' ').slice(0, 16) : '';
+  }
+}
+
+function renderCats(cats, counts) {
+  const box = $('#cats');
+  const total = Object.values(counts || {}).reduce((a, b) => a + b, 0);
+  const tail = ['其他', '信息不足'];
+  const ordered = (cats || ['全部']).slice().sort((a, b) => {
+    if (a === '全部') return -1;
+    if (b === '全部') return 1;
+    const ta = tail.includes(a), tb = tail.includes(b);
+    if (ta !== tb) return ta ? 1 : -1;          // 归不了类的放最后
+    return ((counts || {})[b] || 0) - ((counts || {})[a] || 0);
+  });
+  box.innerHTML = ordered.map((c) => {
+    const n = c === '全部' ? total : (counts || {})[c] || 0;
+    return `<button class="${c === state.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}${n ? ` ${n}` : ''}</button>`;
+  }).join('');
+  box.querySelectorAll('button').forEach((b) => b.onclick = () => { state.cat = b.dataset.cat; load(); });
+}
+
+function diffCls(d) { return d === '直接下载使用' ? 'easy' : d === '需要简单配置' ? 'mid' : ''; }
+
+function voteHtml(it) {
+  const v = it.votes || { up: 0, down: 0, total: 0 };
+  const mine = (it.mine !== undefined ? it.mine : voted[it.id]) || 0;
+  const r = v.total ? ` ${Math.round(v.ratio * 100)}%` : '';
+  return `<div class="votebar" data-id="${esc(it.id)}">
+    <button class="up ${mine === 1 ? 'on' : ''}" data-dir="1">有用 <b>${v.up}</b></button>
+    <button class="down ${mine === -1 ? 'on' : ''}" data-dir="-1">无用 <b>${v.down}</b></button>
+    ${v.total ? `<span class="ratio">${v.total} 人评${r} 说有用</span>` : '<span class="ratio dim">还没人评</span>'}
+  </div>`;
+}
+
+function sparkSvg(vals) {
+  if (!Array.isArray(vals) || vals.length < 2) return '';
+  const w = 46, h = 14, min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
+  const pts = vals.map((v, i) => `${((i / (vals.length - 1)) * w).toFixed(1)},${(h - 1 - ((v - min) / span) * (h - 2)).toFixed(1)}`);
+  const cls = vals[vals.length - 1] >= vals[0] ? 'up' : 'down';
+  return `<svg class="spark ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts.join(' ')}"/></svg>`;
+}
+
+function renderHot48(list) {
+  const el = $('#hot48');
+  if (state.view !== 'useful' || !list || !list.length) { el.hidden = true; el.innerHTML = ''; return; }
+  el.innerHTML = `<h3>过去 48 小时也好用 <span>人工挑过的新仓库</span></h3>
+    <ul>${list.map((it) => `<li data-id="${esc(it.id)}">
+        <b>${esc(it.title_zh || it.title || it.name || it.id)}</b>
+        <i>${esc(it.category || it.cat || '')}</i>
+        <em>★ ${fmt(it.star)}${it.votes && it.votes.total ? ` · ${it.votes.total} 人评` : ''}</em>
+      </li>`).join('')}</ul>`;
+  el.hidden = false;
+  el.querySelectorAll('li').forEach((li) => li.onclick = () => openRepo(li.dataset.id));
+}
+
+function renderFeed(items) {
+  $('#empty').hidden = items.length > 0;
+  if (!items.length) $('#empty').textContent = state.q || state.cat !== '全部'
+    ? '没有匹配的仓库。换个关键词，或点「全部」看所有分类。'
+    : '今天的榜单是空的。点右上角刷新，或等下一次 08:00 采集。';
+  $('#feed').innerHTML = items.map((it, i) => {
+    const title = it.title_zh || it.title || it.name || it.id;
+    const desc = it.desc_zh || it.desc || it.desc_en || '作者没有写描述。';
+    const cat = it.category || it.cat;
+    const delta = it.star_delta ? `<span class="delta">+${fmt(it.star_delta)}</span>` : '';
+    const why = it.why ? `<p class="why">留给：${esc(it.why)}</p>` : '';
+    const tag = it.curated
+      ? `<span class="tag ${diffCls(it.difficulty)}">${esc(it.difficulty)}</span>`
+      : '<span class="tag raw">未整理 · 原描述</span>';
+    const spark = sparkSvg(it.trend);
+    const votesN = (it.votes && it.votes.total) ? `<span class="tag vote-tag">${it.votes.total} 人评过</span>` : '';
+    return `<article class="card ${it.curated ? 'curated' : ''}" data-id="${esc(it.id)}">
+      <div class="card-top">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="rname">${esc(it.id)}</span>
+        <span class="star">${spark}★ ${fmt(it.star)}${delta}</span>
+      </div>
+      <h3>${esc(title)}</h3>
+      <p>${esc(desc)}</p>
+      ${why}
+      <div class="tags">
+        <span class="tag cat">${esc(cat || '其他')}</span>
+        ${tag}
+        ${it.lang ? `<span class="tag">${esc(it.lang)}</span>` : ''}
+        ${votesN}
+        ${it.nodesc ? '<span class="tag nodesc">无描述，看仓库名</span>' : ''}
+      </div>
+      ${voteHtml(it)}
+    </article>`;
+  }).join('');
+
+  $('#feed').querySelectorAll('.card').forEach((c) => {
+    c.addEventListener('click', (e) => {
+      if (e.target.closest('.votebar')) return;
+      openRepo(c.dataset.id);
+    });
+  });
+  $('#feed').querySelectorAll('.votebar button').forEach((b) => {
+    b.onclick = async (e) => {
+      e.stopPropagation();
+      const bar = b.closest('.votebar'), id = bar.dataset.id, dir = Number(b.dataset.dir);
+      if (voted[id] === dir) { flash(b, '你已经投过这一票了'); return; }
+      const r = await fetch('/api/vote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, dir, dev: DEV }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { flash(b, d.error || '没投上，稍后再试'); return; }
+      if (d.locked) { flash(b, '24 小时内已经投过这一票'); return; }
+      voted[id] = dir; localStorage.setItem('radar_voted', JSON.stringify(voted));
+      bar.querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.dir) === dir));
+      bar.querySelector('.up b').textContent = d.votes.up;
+      bar.querySelector('.down b').textContent = d.votes.down;
+      const ratio = bar.querySelector('.ratio');
+      ratio.className = 'ratio';
+      ratio.textContent = `${d.votes.total} 人评 ${Math.round(d.votes.ratio * 100)}% 说有用`;
+    };
+  });
+}
+
+async function openRepo(id) {
+  let it;
+  try {
+    const r = await fetch(`/api/repo?id=${encodeURIComponent(id)}&dev=${encodeURIComponent(DEV)}`);
+    it = await r.json();
+    if (!r.ok || it.error) throw new Error(it.error || '仓库不在榜里了');
+  } catch (err) {
+    $('#sheetBody').innerHTML = `<button class="close" data-close>✕</button>
+      <h2>打不开这个仓库</h2><p class="lead">${esc(err.message)}。它可能已经从今天的榜单里掉出去了，刷新页面再找找。</p>`;
+    $('#sheet').hidden = false;
+    $('#sheetBody').querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
+    return;
+  }
+  const body = $('#sheetBody');
+  const isUseful = it.kind === 'useful';
+  body.innerHTML = `
+    <button class="close" data-close>✕</button>
+    <div class="rid">${esc(it.id)} ${isUseful ? '<span class="pill">好用榜</span>' : ''}</div>
+    <h2>${esc(it.title_zh || it.title || it.name)}</h2>
+    <p class="lead">${esc(it.desc_zh || it.desc || it.desc_en || '作者没有写描述。')}</p>
+    ${it.why ? `<p class="lead why2">留给：${esc(it.why)}</p>` : ''}
+    <dl class="kv">
+      <dt>适合谁</dt><dd>${esc(it.audience || it.why || '作者未说明，看 README 判断')}</dd>
+      <dt>上手难度</dt><dd>${esc(it.difficulty || '未评级')}</dd>
+      <dt>项目类型</dt><dd>${esc(it.category || it.cat || '其他')}</dd>
+      <dt>数据</dt><dd>★ ${fmt(it.star)} · Fork ${fmt(it.forks)} · ${esc(it.lang || '未标注语言')} · ${esc(it.license || '未声明协议')}</dd>
+      <dt>数据更新</dt><dd>${esc(it.updated || '—')}</dd>
+    </dl>
+    <p class="deploy" id="deploy" hidden></p>
+    ${voteHtml(it)}
+    <div class="btns">
+      <a class="p" href="${esc(it.url)}" target="_blank" rel="noreferrer">打开 GitHub</a>
+      ${it.homepage ? `<a class="s" href="${esc(it.homepage)}" target="_blank" rel="noreferrer">项目主页</a>` : ''}
+    </div>
+    <div class="md" id="md">正在读取 README…</div>`;
+  $('#sheet').hidden = false;
+  body.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
+  body.querySelectorAll('.votebar button').forEach((b) => {
+    b.onclick = async () => {
+      const dir = Number(b.dataset.dir);
+      const r = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, dir, dev: DEV }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { flash(b, d.error || '没投上，稍后再试'); return; }
+      if (d.locked) { flash(b, '24 小时内已经投过这一票'); return; }
+      voted[id] = dir; localStorage.setItem('radar_voted', JSON.stringify(voted));
+      const bar = b.closest('.votebar');
+      bar.querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.dir) === dir));
+      bar.querySelector('.up b').textContent = d.votes.up;
+      bar.querySelector('.down b').textContent = d.votes.down;
+      const ratio = bar.querySelector('.ratio');
+      if (ratio && d.votes.total) {
+        ratio.className = 'ratio';
+        ratio.textContent = `${d.votes.total} 人评 ${Math.round(d.votes.ratio * 100)}% 说有用`;
+      }
+    };
+  });
+
+  const txt = await (await fetch(`/api/readme?id=${encodeURIComponent(it.id)}`)).text();
+  const dep = $('#deploy');
+  if (dep && !txt.startsWith('__ERROR__')) {
+    const hint = deployHint(txt);
+    if (hint) { dep.textContent = '部署方式：' + hint; dep.hidden = false; }
+  }
+  $('#md').innerHTML = txt.startsWith('__ERROR__')
+    ? `<p>README 读取失败：${esc(txt.slice(10, 160))}</p><p>可以直接点上面的按钮去 GitHub 看。</p>`
+    : md2html(txt);
+}
+
+function closeSheet() { $('#sheet').hidden = true; }
+
+/* 部署成本：只看已经下载到本地的 README，不引入新的抓取源 */
+function deployHint(txt) {
+  const t = txt.slice(0, 20000).toLowerCase();
+  if (/docker[ -]?compose/.test(t)) return '要 Docker Compose（有自己的服务栈）';
+  if (/docker run|dockerfile|docker build|\bdocker\b/.test(t)) return '要 Docker（一条命令拉起）';
+  if (/pip install|npm i |npm install|brew install|cargo install|go install/.test(t)) return '装个运行时就能跑';
+  if (/download|release|appimage|\.dmg|\.exe|install\.sh/.test(t)) return '下载即用（有现成安装包）';
+  return 'README 里没写清楚，去仓库看一眼';
+}
+
+/* ---- 提建议 ---- */
+const sug = { $sheet: null };
+function openSug() {
+  sug.$sheet = sug.$sheet || $('#sugSheet');
+  sug.$sheet.hidden = false;
+  $('#sugTip').textContent = '';
+  $('#sugTip').className = 'sugtip';
+  setTimeout(() => $('#sugText').focus(), 60);
+}
+function closeSug() { if (sug.$sheet) sug.$sheet.hidden = true; }
+$('#sugBtn').onclick = openSug;
+$('#sugSheet').querySelectorAll('[data-close-sug]').forEach((b) => b.onclick = closeSug);
+$('#sugSend').onclick = async () => {
+  const ta = $('#sugText'), tip = $('#sugTip'), btn = $('#sugSend');
+  const text = ta.value.trim();
+  if (text.length < 4) { tip.className = 'sugtip bad'; tip.textContent = '再多写几个字，我好判断你说的是什么'; return; }
+  btn.disabled = true; tip.className = 'sugtip'; tip.textContent = '正在提交…';
+  try {
+    const r = await fetch('/api/suggest', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, page: state.view, dev: DEV }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || '没提交上');
+    ta.value = '';
+    tip.className = 'sugtip ok';
+    tip.textContent = `已收到（第 ${d.total} 条）· 每月 1 号统一看`;
+    setTimeout(closeSug, 1400);
+  } catch (err) {
+    tip.className = 'sugtip bad';
+    tip.textContent = `没提交上：${err.message}。稍后再试。`;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+/* 极简 Markdown：标题/代码块/行内码/粗体/链接/列表，先转义再渲染 */
+function md2html(src) {
+  const lines = src.replace(/\r/g, '').split('\n');
+  let out = [], inCode = false, inList = false;
+  for (let raw of lines) {
+    if (/^```/.test(raw)) {
+      if (inCode) { out.push('</code></pre>'); inCode = false; }
+      else { if (inList) { out.push('</ul>'); inList = false; } out.push('<pre><code>'); inCode = true; }
+      continue;
+    }
+    if (inCode) { out.push(esc(raw)); continue; }
+    let l = esc(raw);
+    l = l.replace(/!\[[^\]]*\]\([^)]*\)/g, '');
+    l = l.replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, (m, t, u) => /^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noreferrer">${t}</a>` : t);
+    l = l.replace(/`([^`]+)`/g, '<code>$1</code>');
+    l = l.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    if (/^#{1,6}\s/.test(l)) {
+      if (inList) { out.push('</ul>'); inList = false; }
+      const lv = Math.min(l.match(/^#+/)[0].length, 3);
+      out.push(`<h${lv}>${l.replace(/^#+\s*/, '')}</h${lv}>`);
+    } else if (/^\s*[-*+]\s/.test(l)) {
+      if (!inList) { out.push('<ul>'); inList = true; }
+      out.push(`<li>${l.replace(/^\s*[-*+]\s/, '')}</li>`);
+    } else if (!l.trim()) {
+      if (inList) { out.push('</ul>'); inList = false; }
+      out.push('');
+    } else {
+      if (inList) { out.push('</ul>'); inList = false; }
+      out.push(`<p>${l}</p>`);
+    }
+  }
+  if (inCode) out.push('</code></pre>');
+  if (inList) out.push('</ul>');
+  return out.join('\n');
+}
+
+$('#q').addEventListener('input', debounce((e) => { state.q = e.target.value; load(); }, 220));
+$('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { state.q = e.target.value; load(); } });
+$('#go').onclick = () => { state.q = $('#q').value; load(); };
+$('#tabs').querySelectorAll('button').forEach((b) => b.onclick = () => setView(b.dataset.view));
+document.querySelectorAll('.sortbtns button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.sortbtns button').forEach((x) => x.classList.remove('on'));
+  b.classList.add('on'); state.sort = b.dataset.sort; load();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+function flash(el, msg) {
+  const host = el.closest('.votebar') || el.parentElement;
+  let tip = host.querySelector('.hint');
+  if (!tip) { tip = document.createElement('span'); tip.className = 'hint'; host.appendChild(tip); }
+  tip.textContent = msg;
+  clearTimeout(tip._t);
+  tip._t = setTimeout(() => tip.remove(), 2600);
+}
+
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+setView('daily');

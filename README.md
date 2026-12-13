@@ -1,0 +1,121 @@
+# GitHub 雷达
+
+> 每天早上花三分钟，看完今天值得看的开源项目。
+
+GitHub 上每天新建的仓库有上千个，能用的没几个。官方 Trending 只告诉你「谁在涨」，不告诉你「这东西能不能装、适不适合你」；awesome 表很全，但半年不更新一次。
+
+这个站点只做一件事：**把过去 48 小时新冒出来的仓库筛一遍，按「有没有可能真用得上」排给你看**，每个都配一句人话说明、分类、难度、涨星速度；外加一个只要「反复用得上的老仓库」的年度好用榜，以及一票一票投出来的「好用」信号。
+
+单人自建，纯 Python 标准库 + 原生 JS，没有数据库，没有构建步骤，没有 npm install。
+
+<p>
+  <img src="docs/screens/daily.png" width="31%" alt="今日新增">
+  <img src="docs/screens/useful.png" width="31%" alt="好用榜">
+  <img src="docs/screens/detail.png" width="31%" alt="详情页">
+</p>
+
+## 它解决的三个具体问题
+
+1. **「这仓库到底是干嘛的」**：英文描述常常一句话带过，或者干脆没有。站点给每个项目补中文标题、用途说明、适合谁。
+2. **「我能装得起来吗」**：详情页有一行部署判断——`要 Docker（一条命令拉起）` / `装个运行时就能跑` / `下载即用（有现成安装包）`，从 README 里读出来，不用你自己翻。
+3. **「值不值得看」**：star 只代表热度。所以卡片上同时给涨星增量、最近推送日期、以及本站的「好用 / 不好用」票数——三者不混为一谈。
+
+## 三个视图
+
+**今日新增**：过去 48 小时新建、star 过 15 的仓库，去噪（招聘、课程作业、空壳仓库）后按热度排。支持分类筛选、关键词搜索、三种排序（热度 / 好用 / 最新）。
+
+**好用榜**：不按时间筛，只收长期反复用得上的项目（当前 31 个，人工挑选）。「好用」排序把投票分、人工认可、近期活跃度合起来算，star 只占零头——避免大仓库永远霸榜。
+
+**详情页**：渲染仓库 README（本地缓存，不每次打 GitHub），并给出部署方式、语言、star、最近更新、GitHub 直链。右下角还有个「提建议」入口，收集的意见每月复审一次，采纳的会真的改。
+
+## 快速开始
+
+只需要 Python 3（标准库，无第三方依赖）：
+
+```bash
+git clone https://github.com/xwz1369/github-radar && cd github-radar
+python3 radar.py 48     # 采集一次：过去 48 小时、star > 15
+python3 server.py       # 打开 http://127.0.0.1:8848
+```
+
+每天自动更新（采集完刷新页面即可，不用重启）：
+
+```cron
+0 8 * * * cd /path/to/github-radar && /usr/bin/python3 radar.py 48 >> data/cron.log 2>&1
+```
+
+端口、监听地址、代理信任都用环境变量：
+
+```bash
+RADAR_PORT=9000 RADAR_HOST=0.0.0.0 RADAR_TRUST_PROXY=1 python3 server.py
+```
+
+默认只听 `127.0.0.1`。要给别的设备看才设 `RADAR_HOST=0.0.0.0`；放在 nginx / Cloudflare 后面才设 `RADAR_TRUST_PROXY=1`，否则代理头可伪造、限流形同虚设。
+
+## 数据从哪来（不花钱）
+
+| 用途 | 来源 | 说明 |
+| --- | --- | --- |
+| 候选仓库 | GitHub Search API | 每次采集 1–2 次请求，远低于配额 |
+| 中文说明 | `data/cards.json` 人工整理 | 只给值得读的项目写，其余保留英文 |
+| star 走势 | `data/history/YYYY-MM-DD.json` 每日快照 | 少于两次快照就不画线，不编数字 |
+| 好用榜 star | 仓库页内嵌 JSON（`stargazerCount`） | 不吃 API 配额，失败才退回 API |
+| 部署方式 | 已缓存的 README 文本 | 关键词判断，不额外抓取 |
+| 投票 | 本地 `data/votes.json` | 本站信号，与 GitHub star 分开显示 |
+
+## 目录结构
+
+| 路径 | 作用 |
+| --- | --- |
+| `radar.py` | 采集 → 去噪 → 分类定级 → 合并人工卡 → 写 `data/repos.json` |
+| `server.py` | 静态页 + `/api/feed`、`/api/useful`、`/api/repo`、`/api/readme`、`/api/vote`、`/api/suggest`、`/api/refresh` |
+| `review.py` | 建议箱复审工具（`--cats` 可看分类漂移） |
+| `REVIEW-POLICY.md` | 建议被采纳 / 不采纳的判定标准 |
+| `data/cards.json` | 今日新增的人工卡（标题 / 说明 / 适合谁 / 分类），`_hidden` 是打回名单 |
+| `data/useful.json` | 好用榜清单 |
+| `data/votes.json` · `data/history/` | 投票记录、每日 star 快照 |
+| `web/` | 前端：暗色雷达风、移动优先、详情弹层渲染 README |
+| `docs/DEVLOG.md` | 工程日志：每轮复查改了什么、哪些判断后来推翻了 |
+
+## 数据文件里哪些进仓库
+
+`data/` 大部分是运行期产物，不进版本库（投票、star 快照、README 缓存、建议箱、采集结果）。只有两份人工整理的种子数据会跟着仓库走：
+
+- `data/cards.json` —— 今日新增的中文卡片（标题 / 说明 / 适合谁 / 分类）
+- `data/useful.json` —— 好用榜清单
+
+克隆下来直接 `python3 server.py` 就能看到带中文说明的界面；不想用我这份，删掉它们照样能跑，只是卡片回到英文原文。想加自己的：改这两份 JSON，或在页面上提建议等每月复审。
+
+## 接口
+
+```
+GET  /api/feed?q=&cat=&sort=star|useful|new
+GET  /api/useful?q=&cat=&sort=star|useful
+GET  /api/repo?id=owner/name
+GET  /api/readme?id=owner/name
+GET  /api/status
+POST /api/vote    {"id":"owner/name","dir":1|-1,"dev":"<uuid>"}
+POST /api/suggest {"text":"...","page":"daily|useful"}
+POST /api/refresh            # 仅 loopback 或带 X-Radar-Key
+```
+
+## 已知局限（写在这里，免得被当成 bug 提）
+
+- **单人站点，没有账号体系**。投票去重靠「IP + 浏览器设备 id」，清掉本地存储就能再投一次。要更严就得引入登录，那是另一个产品。
+- **分类靠关键词词表**，中文词表只覆盖见过的那批数据，新领域会有项目掉进「其他」。每月复审时跑 `python3 review.py --cats` 顺手补词，不追 0。
+- **涨星要攒数据**。刚部署时没有历史快照，卡片上不显示增量，跑几天才有曲线。
+- **中文说明是人工整理的**，只有写过的项目有；没写的保留英文原文，不机翻。
+- **榜单只有 48 小时窗口**。想要更长周期的，改 `radar.py 48` 里的小时数即可，但窗口越长噪声越多。
+
+## 设计上的取舍
+
+完整的工程日志（三轮复查、被推翻的判断、踩过的坑）在 [docs/DEVLOG.md](docs/DEVLOG.md)。几个关键决定摘出来：
+
+- **不做账号、不做评论、不做在线试用**：站点职责是「帮你更快判断一个项目好不好用」，超出这条就变成另一个产品。
+- **默认不引入新的数据抓取源**，除非结论能从已缓存数据推导（比如部署方式），或者能替代相当一部分人工判断。
+- **收录标准和展示顺序是两件事**：噪声和黑名单是硬门槛，而「没有描述」只降权不剔除——硬删会误伤名字自解释的好项目。
+- **失败要看得见**：采集失败、数据超过 26 小时没更新，页面顶部挂黄条，不假装一切正常。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。

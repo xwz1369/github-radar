@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GitHub雷达 · 每天发现好用的开源工具</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="radar"><i></i><i></i><i></i><b></b></div>
+    <div class="brand-txt">
+      <h1>GitHub雷达</h1>
+      <p id="brandSub">每天 08:00 更新 · 只看过去 48 小时新出现的</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="daily" class="on">今日新增</button>
+  <button data-view="useful">好用榜</button>
+</nav>
+
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <section class="hero">
+    <h2 id="heroTitle">别再瞎逛 GitHub 了</h2>
+    <p class="sub" id="heroSub">每天新增的开源仓库，人工整理成一句话能看懂的样子。</p>
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="搜你想解决的问题，比如 剪贴板 / PDF / 越狱" autocomplete="off">
+      <button id="go">搜</button>
+    </div>
+    <div class="chiprow"><span class="rowlabel">分类</span><div class="chips" id="cats"></div></div>
+  </section>
+
+  <section class="meta-row">
+    <span id="today"></span>
+    <span class="spacer"></span>
+    <span class="rowlabel">排序</span>
+    <div class="sortbtns">
+      <button data-sort="star" class="on">热度</button>
+      <button data-sort="useful">好用</button>
+      <button data-sort="new">最新</button>
+    </div>
+  </section>
+
+  <section id="hot48" class="hot48" hidden></section>
+  <section id="feed" class="feed"></section>
+  <p class="empty" id="empty" hidden>没有匹配的仓库，换个词试试（比如「下载」「美化」「语音」）。</p>
+  <footer class="foot">
+    <span id="footNote">数据来自 GitHub · 卡片为人工整理，未整理项标注原描述</span>
+    <span id="gen"></span>
+  </footer>
+</main>
+
+<button class="sugbtn" id="sugBtn">提建议</button>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-mask" data-close></div>
+  <article class="sheet-body" id="sheetBody"></article>
+</div>
+
+<div class="sheet" id="sugSheet" hidden>
+  <div class="sheet-mask" data-close-sug></div>
+  <article class="sheet-body" id="sugBody">
+    <button class="close" data-close-sug>✕</button>
+    <h2>提个建议</h2>
+    <p class="lead">哪里不好用、想加什么，直接写。每月 1 号我把提过的全看一遍，合理的就动手改，改不动的会说为什么。</p>
+    <textarea id="sugText" rows="5" maxlength="800" placeholder="比如：卡片上标出「要不要装 Docker」；详情页能直接跳到 release 下载页"></textarea>
+    <div class="sugrow">
+      <span class="sugtip" id="sugTip"></span>
+      <button class="sugsend" id="sugSend">提交</button>
+    </div>
+  </article>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

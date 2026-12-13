@@ -1,0 +1,8 @@
+# 运行期数据：投票、star 快照、README 缓存、建议箱、日志、采集结果
+data/*
+# 但人工整理的种子数据要进仓库，别人克隆下来才有东西可看
+!data/cards.json
+!data/useful.json
+__pycache__/
+*.pyc
+.venv/
