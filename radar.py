@@ -61,7 +61,7 @@ def scrape_meta(repo_id: str):
         "https://github.com/" + repo_id,
         headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"},
     )
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=8) as r:
         h = r.read().decode("utf-8", "replace")
     def pick(k):
         m = re.search(r'"%s":(\d+)' % k, h)
@@ -255,8 +255,34 @@ USEFUL = os.path.join(DATA, "useful.json")
 USEFUL_CACHE = os.path.join(DATA, "useful_cache.json")
 
 
-def refresh_useful():
-    """好用榜的 star 现拉现用：拉不到就沿用上次缓存，首次拉不到就不显示数字。"""
+def _one_meta(it):
+    """单个仓库的元数据：先扒仓库页，失败再走 API。任何异常都当拿不到。"""
+    try:
+        got = scrape_meta(it["id"])
+    except Exception:
+        got = None
+    if got is None:
+        try:
+            r = http_json(f"{API}/repos/{it['id']}", timeout=10)
+            got = {
+                "star": r.get("stargazers_count"),
+                "forks": r.get("forks_count"),
+                "lang": r.get("language") or "",
+                "license": (r.get("license") or {}).get("spdx_id") or "",
+                "pushed_at": r.get("pushed_at", ""),
+                "url": r.get("html_url"),
+            }
+        except Exception:
+            return None
+    return got
+
+
+def refresh_useful(budget=45):
+    """好用榜的 star 现拉现用：拉不到就沿用上次缓存，首次拉不到就不显示数字。
+
+    原来是一个个串行拉，31 个仓库每个最坏 25 秒，点一次「刷新」能把请求线程挂十几分钟。
+    现在 8 路并发 + 总预算 60 秒：没轮到的直接沿用上次缓存，不阻塞页面。
+    """
     if not os.path.exists(USEFUL):
         return {}
     with open(USEFUL, encoding="utf-8") as f:
@@ -267,28 +293,23 @@ def refresh_useful():
         with open(USEFUL_CACHE, encoding="utf-8") as f:
             cache = json.load(f)
     fails = 0
-    for it in src:
-        got = None
-        try:
-            got = scrape_meta(it["id"])
-        except Exception:
-            got = None
-        if got is None:
-            try:
-                r = http_json(f"{API}/repos/{it['id']}")
-                got = {
-                    "star": r.get("stargazers_count"),
-                    "forks": r.get("forks_count"),
-                    "lang": r.get("language") or "",
-                    "license": (r.get("license") or {}).get("spdx_id") or "",
-                    "pushed_at": r.get("pushed_at", ""),
-                    "url": r.get("html_url"),
-                }
-            except Exception:
+    from concurrent.futures import ThreadPoolExecutor, wait
+    # 不能用 with：它的退出会 shutdown(wait=True)，把「总预算」重新变成「等最慢的那个线程」
+    ex = ThreadPoolExecutor(max_workers=8)
+    try:
+        futs = {ex.submit(_one_meta, it): it for it in src}
+        done, pending = wait(futs, timeout=budget)
+        for f in done:
+            got = f.result() if not f.exception() else None
+            if got:
+                cache[futs[f]["id"]] = got
+            else:
                 fails += 1
-        if got:
-            cache[it["id"]] = got
-        time.sleep(0.2)
+        for f in pending:
+            f.cancel()
+            fails += 1
+    finally:
+        ex.shutdown(wait=False)
     cache["_fetched_at"] = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     cache["_fails"] = fails
     os.makedirs(DATA, exist_ok=True)

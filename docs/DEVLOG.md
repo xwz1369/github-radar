@@ -174,3 +174,33 @@ python3 review.py --cats
 - **投票去重靠 localStorage 里的设备 id**，清掉浏览器数据就能再投一次。README 早就写了这条局限，改成账号体系超出站点职责。
 - **`/api/refresh` 只有 loopback 或 `X-Radar-Key` 能调**，但没有防重放的签名；本机触发，风险可以接受。
 - **静态文件走 `SimpleHTTPRequestHandler`**，没设 `X-Content-Type-Options: nosniff` 等响应头。加一行就能加，但要重写静态分支，收益很小。
+
+## 第四轮：成对功能只修了一半（12-13 下午）
+
+上一轮我给 GET 加了兜底、却没给 POST 加；给会话读写加了容错、却没给投票加。这次专门扫「成对的东西只改了一半」，八处：
+
+| # | 半边已修 | 另一半 | 处理 |
+|---|---|---|---|
+| 1 | `do_GET` 有 try/except | `do_POST` 没有 | 已补（上一轮） |
+| 2 | 投票能读坏文件 | `repos.json` 坏了整站 500 | `load_json()` 统一容错，坏文件返回默认值并记警告 |
+| 3 | `/api/useful` 校验 sort | `/api/feed` 不校验 | 补白名单 |
+| 4 | `/api/readme` 校验 id | `/api/repo` 不校验 | 补 `valid_id`，`?id=../../etc` → 400 |
+| 5 | `/api/readme` 有限流 | feed / useful / repo 完全不设防 | 统一 `read` 桶 200 次/分 |
+| 6 | `load()` / `openRepo()` 有 try-catch | 投票按钮没有，网络一抖就是未捕获 rejection | 补 try-catch + 文案「网络没通，这一票没记上」 |
+| 7 | 写入接口都限流 | `/api/refresh` 不限流，还能无限触发采集 | 2 次/分，且改成后台线程跑、立刻回 202 |
+| 8 | 采集走 `urlopen(timeout=)` | 好用榜 star 刷新串行 31 次、每次最坏 25 秒 | 8 路并发 + 45 秒总预算 + 扒站超时 25→8 秒 |
+
+顺手补的两处：
+
+- **限流键分桶**后，字典只在超过 2000 键时才回收，公网上被扫会先涨内存。改成每次调用按时间清一遍（单人站点，几千键是微秒级），另设 4000 键硬上限。
+- **静态文件没有安全响应头**。加 `X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、`X-Frame-Options: SAMEORIGIN`。
+
+### 两个实现坑，值得单独记
+
+**`ThreadPoolExecutor` 别用 `with`。** 它的 `__exit__` 是 `shutdown(wait=True)`，会把「45 秒总预算」重新变成「等最慢的那一个线程」。第一版加了预算结果还是跑了 78 秒，就是因为这个。正确写法：手动建池、`wait(timeout=budget)`、`cancel()` 未完成的、最后 `shutdown(wait=False)`。
+
+**同步刷新会把请求线程挂死。** 原来 `/api/refresh` 在请求线程里跑完整采集，curl 等 90 秒直接超时（`000`）。现在立刻回 `202 {"started": true}`，采集在后台线程里跑，状态写进 `data/status.json`，页面照常可看；重复点击返回 `busy: true` 而不是排队。
+
+### 限流主体从 IP 改成 IP+设备
+
+同一出口 IP（比如手机热点下的几个人）原来会互相挤占额度。现在投票、提建议按 `IP|设备id` 计数，读接口仍按 IP——读是公共资源，写才需要按人分。

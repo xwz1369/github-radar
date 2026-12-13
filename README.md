@@ -96,7 +96,7 @@ GET  /api/readme?id=owner/name
 GET  /api/status
 POST /api/vote    {"id":"owner/name","dir":1|-1,"dev":"<uuid>"}
 POST /api/suggest {"text":"...","page":"daily|useful"}
-POST /api/refresh            # 仅 loopback 或带 X-Radar-Key
+POST /api/refresh            # 仅 loopback 或带 X-Radar-Key；后台跑，立刻回 202
 ```
 
 ## 已知局限（写在这里，免得被当成 bug 提）
@@ -114,7 +114,7 @@ POST /api/refresh            # 仅 loopback 或带 X-Radar-Key
 - **不做账号、不做评论、不做在线试用**：站点职责是「帮你更快判断一个项目好不好用」，超出这条就变成另一个产品。
 - **默认不引入新的数据抓取源**，除非结论能从已缓存数据推导（比如部署方式），或者能替代相当一部分人工判断。
 - **收录标准和展示顺序是两件事**：噪声和黑名单是硬门槛，而「没有描述」只降权不剔除——硬删会误伤名字自解释的好项目。
-- **失败要看得见**：采集失败、数据超过 26 小时没更新，页面顶部挂黄条，不假装一切正常。
+- **失败要看得见**：采集失败、数据超过 26 小时没更新、某份 JSON 读不出来，页面顶部挂黄条，不假装一切正常；文件修好，黄条自己消失。
 
 ## 许可证
 

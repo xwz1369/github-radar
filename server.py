@@ -70,11 +70,21 @@ def known_ids():
 
 # ---------- 数据 ----------
 
+_load_warn = {}
+
+
 def load_json(p, default):
+    """读坏了就退回默认值，并记下是哪一份文件——不让一处损坏连累整站。"""
     if not os.path.exists(p):
         return default
-    with open(p, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+        _load_warn.pop(os.path.basename(p), None)   # 修好了就撤警告
+        return d
+    except Exception as e:
+        _load_warn[os.path.basename(p)] = f"{type(e).__name__}: {e}"[:120]
+        return default
 
 
 def save_json(p, obj):
@@ -94,6 +104,7 @@ def load_useful_raw():
     return radar.load_useful()
 
 
+_refreshing = {"busy": False}
 VOTER_TTL = 24 * 3600      # 同一个人对同一个仓库，24 小时内只算一票
 VOTER_KEEP = 30 * 86400    # 30 天后清掉投票记录（计数也随之消失）
 _rate = {}
@@ -112,7 +123,7 @@ def health():
         pass
     failed = st.get("ok") is False
     stale = bool(age is not None and age > 26)
-    return {"age_hours": age, "stale": stale,
+    return {"age_hours": age, "stale": stale, "data_warnings": dict(_load_warn),
             # failed 与 stale 是两件事：这次采集失败了，不代表手上这份数据是旧的
             "last_failed": failed and not stale,
             "last_success": st.get("last_success") or g,
@@ -151,21 +162,31 @@ def client_ip(handler):
     return handler.client_address[0]
 
 
+RATE_MAX_KEYS = 4000    # 上限只防内存，不参与业务判断
+
+
 def rate_ok(ip, limit=30, window=60, bucket="default"):
-    """按用途分桶计数。以前投票、提建议共用一个 key，投够 30 票的人一分钟内提不了建议。"""
+    """按用途分桶计数。以前投票、提建议共用一个 key，投够 30 票的人一分钟内提不了建议。
+
+    清理改成每次调用先按时间扫一遍（单人站点，几千个键扫起来是微秒级），
+    不再等字典撞到 2000 键才动手——那样在公网上被扫时，内存会先涨上去。
+    """
     import time
     now = time.time()
     k = f"{bucket}|{ip}"
     with _rate_lock:
+        # 过期键：最后一条记录都超过 max(window, 300) 秒没动
+        for key in [key for key, v in _rate.items() if not v or now - v[-1] > max(window, 300)]:
+            _rate.pop(key, None)
         arr = [t for t in _rate.get(k, []) if now - t < window]
         if len(arr) >= limit:
             _rate[k] = arr
             return False
         arr.append(now)
         _rate[k] = arr
-        if len(_rate) > 2000:  # 防止字典无限长大
-            for k in [k for k, v in _rate.items() if not v or now - v[-1] > 300]:
-                _rate.pop(k, None)
+        if len(_rate) > RATE_MAX_KEYS:   # 兜底：按最近活跃时间丢最旧的
+            for key, _v in sorted(_rate.items(), key=lambda kv: kv[1][-1] if kv[1] else 0)[:len(_rate) - RATE_MAX_KEYS]:
+                _rate.pop(key, None)
         return True
 
 
@@ -310,6 +331,8 @@ def cat_counts(items):
 
 
 def feed(q="", cat="", sort="star", key=None):
+    if sort not in ("star", "useful", "new"):
+        sort = "star"
     p = load_feed()
     items = p.get("items", [])
     all_cats = sorted({i.get("category", "其他") for i in items})
@@ -440,6 +463,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def end_headers(self):
+        # 静态文件也要有基本响应头：别让浏览器猜类型，也别把 Referer 带出去
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        super().end_headers()
+
     def _json(self, obj, code=200):
         self._send(code, json.dumps(obj, ensure_ascii=False).encode())
 
@@ -455,6 +485,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         g = lambda k, d="": (qs.get(k) or [d])[0]
         dev = g("dev")
         key = voter_key(client_ip(self), dev) if dev else None
+        if u.path in ("/api/feed", "/api/useful", "/api/repo") and not rate_ok(
+                client_ip(self), 200, 60, "read"):
+            self._json({"error": "刷得太快了，歇一分钟", "retry_after": 60}, 429)
+            return
         if u.path == "/api/feed":
             self._json(feed(g("q"), g("cat"), g("sort", "star"), key))
             return
@@ -465,6 +499,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(health())
             return
         if u.path == "/api/repo":
+            if not valid_id(g("id")):
+                self._json({"error": "bad id"}, 400)
+                return
             it = find_repo(g("id"))
             if not it:
                 self._json({"error": "not found"}, 404)
@@ -520,7 +557,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json({"error": "bad vote"}, 400)
                 return
             ip = client_ip(self)
-            if not rate_ok(ip, 30, 60, "vote"):
+            if not rate_ok(f"{ip}|{dev}", 30, 60, "vote"):
                 self._json({"error": "投得太快了，歇一分钟", "retry_after": 60}, 429)
                 return
             key, now = voter_key(ip, dev), time.time()
@@ -567,7 +604,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json({"error": "bad json"}, 400)
                 return
             ip = client_ip(self)
-            if not rate_ok(ip, 5, 60, "suggest"):
+            if not rate_ok(f"{ip}|{str(body.get('dev', ''))[:64]}", 5, 60, "suggest"):
                 self._json({"error": "提得太密了，歇一分钟再提", "retry_after": 60}, 429)
                 return
             text = re.sub(r"[\x00-\x08\x0b-\x1f]", "", str(body.get("text", ""))).strip()
@@ -585,11 +622,32 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if not key_ok and ip not in ("127.0.0.1", "::1", "localhost"):
                 self._json({"error": "refresh 只允许本机或带 X-Radar-Key"}, 403)
                 return
-            with _lock:
+            if not rate_ok(ip, 2, 60, "refresh"):
+                self._json({"error": "刚刷过，等一分钟", "retry_after": 60}, 429)
+                return
+            if _refreshing["busy"]:
+                self._json({"ok": True, "started": False, "busy": True,
+                            "message": "上一次刷新还没跑完，等它结束再看"}, 202)
+                return
+            _refreshing["busy"] = True
+
+            def run():
                 import radar
-                p = radar.build()
-                radar.refresh_useful()
-            self._json({"ok": True, "counts": p["counts"], "generated_at": p["generated_at"]})
+                try:
+                    with _lock:
+                        p = radar.build()
+                        radar.refresh_useful()
+                    print(f"[refresh] ok {p['generated_at']} {p['counts']}")
+                except Exception as e:
+                    radar.status_write(ok=False, error=f"{type(e).__name__}: {e}"[:200])
+                    print(f"[refresh] failed {type(e).__name__}: {e}")
+                finally:
+                    _refreshing["busy"] = False
+
+            # 采集要打网络、可能几十秒，同步跑会把请求线程挂住；改成后台跑，立刻回 202
+            threading.Thread(target=run, daemon=True).start()
+            self._json({"ok": True, "started": True,
+                        "message": "已经在后台刷新，几十秒后刷新页面即可"}, 202)
             return
         self._json({"error": "not found"}, 404)
 

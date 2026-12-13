@@ -74,6 +74,13 @@ function renderBanner(m) {
     el.hidden = false;
     return;
   }
+  const warn = m && m.data_warnings && Object.keys(m.data_warnings).length
+    ? Object.entries(m.data_warnings).map(([f, e]) => `${f}（${e}）`).join('；') : '';
+  if (warn) {
+    el.innerHTML = `<b>有一份数据读不出来</b> · ${esc(warn)}。坏掉的那部分暂时按空处理，其它照常显示；修好文件后这条提示会自动消失。`;
+    el.hidden = false;
+    return;
+  }
   if (m && m.last_failed) {
     el.innerHTML = `<b>今天的采集没跑成</b> · 上次尝试 ${esc(String(m.last_attempt || '').replace('T', ' ').slice(5, 16))}，报错：${esc(m.last_error || '未知')}。下面是最近一次成功（${esc(String(m.last_success || '').slice(5, 16))}）的数据，还能看，但新仓库暂时进不来。`;
     el.hidden = false;
@@ -201,11 +208,17 @@ function renderFeed(items) {
       e.stopPropagation();
       const bar = b.closest('.votebar'), id = bar.dataset.id, dir = Number(b.dataset.dir);
       if (voted[id] === dir) { flash(b, '你已经投过这一票了'); return; }
-      const r = await fetch('/api/vote', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, dir, dev: DEV }),
-      });
-      const d = await r.json().catch(() => ({}));
+      let r, d;
+      try {
+        r = await fetch('/api/vote', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, dir, dev: DEV }),
+        });
+        d = await r.json().catch(() => ({}));
+      } catch (err) {
+        flash(b, '网络没通，这一票没记上');
+        return;
+      }
       if (!r.ok) { flash(b, d.error || '没投上，稍后再试'); return; }
       if (d.locked) { flash(b, '24 小时内已经投过这一票'); return; }
       voted[id] = dir; localStorage.setItem('radar_voted', JSON.stringify(voted));
