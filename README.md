@@ -68,6 +68,27 @@ RADAR_PORT=9000 RADAR_HOST=0.0.0.0 RADAR_TRUST_PROXY=1 python3 server.py
 过滤和排序都在浏览器里算：静态托管的那份、离线单文件、本机服务，三处行为一致。
 早先版本把关键词交给 `/api/feed?q=` 处理，静态版没有后端，于是搜索框打了字却没反应——这是这一节存在的起因。
 
+## 自建反代（可选，最稳的一条路）
+
+公共镜像都是别人维护的，随时可能失效。自己起一个 Cloudflare Worker，五分钟，免费额度每天 10 万次请求，够个人用。
+
+1. 登录 Cloudflare → Workers & Pages → Create → Worker，起个名字，比如 `gh-mirror`。
+2. 把 `workers/github-mirror.js` 的全文粘进编辑器，Deploy。
+3. 记下地址（形如 `https://gh-mirror.你的账号.workers.dev`），打开本站页脚「用自己的镜像」填进去。
+
+填完刷新页面，详情页的「镜像打开」就会优先走你自己的反代。留空并确定 = 恢复公共镜像。
+
+也可以用命令行：
+
+```bash
+npm i -D wrangler
+npx wrangler deploy workers/github-mirror.js --name gh-mirror
+```
+
+这个 Worker 只放行 `github.com`、`raw.githubusercontent.com`、`codeload.github.com`、`objects.githubusercontent.com` 四个域，不是通用开放代理——放开的话别人的站点会挂在你域名下刷流量，账单和风险都算你的。路径写法与公共反代一致（`/<完整 github 链接>`），也支持 `/owner/repo` 简写。
+
+页脚入口只是把地址存进浏览器本地（`localStorage` 的 `radar_mirror`），不上传任何地方，换设备要重填一次。
+
 ## 三种打开方式
 
 | 方式 | 地址 | 适合 |

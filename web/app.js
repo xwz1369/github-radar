@@ -35,6 +35,18 @@ const MIRRORS = [
 ];
 const MIRROR_CACHE = new Map();
 
+// 自己搭反代（Cloudflare Worker）的人，把地址填进页脚「用自己的镜像」，
+// 存在本地，排在公共镜像前面——公共镜像会失效，自建的那条不会。
+function customMirror() {
+  return (localStorage.getItem('radar_mirror') || '').trim().replace(/\/+$/, '');
+}
+
+function mirrorUrls(id) {
+  const list = MIRRORS.map((f) => f(id));
+  const c = customMirror();
+  return c ? [`${c}/https://github.com/${id}`, ...list] : list;
+}
+
 function probe(url, ms = 2600) {
   return new Promise((resolve) => {
     const ctrl = new AbortController();
@@ -47,7 +59,7 @@ function probe(url, ms = 2600) {
 
 async function pickMirror(id) {
   if (MIRROR_CACHE.has(id)) return MIRROR_CACHE.get(id);
-  const urls = MIRRORS.map((f) => f(id));
+  const urls = mirrorUrls(id);
   // 并发探测、按清单顺序取第一个通的：整站镜像（如 kkgithub）对没收录的仓库会返回 404，
   // 所以真正的反代必须排在前面，不能谁先回包就用谁。
   const oks = await Promise.all(urls.map((u) => probe(u)));
@@ -596,6 +608,37 @@ function flash(el, msg) {
 }
 
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// 页脚「用自己的镜像」：填完存本地，排在公共镜像前面；清空即恢复默认
+(function mirrorSetting() {
+  const btn = document.getElementById('setMirror');
+  const hint = document.getElementById('mirrorHint');
+  if (!btn || !hint) return;
+  const paint = () => {
+    const c = customMirror();
+    hint.textContent = c ? ` 当前：${c}` : ' 未设置，走公共镜像';
+  };
+  paint();
+  btn.onclick = () => {
+    const cur = customMirror();
+    const v = prompt('填你自己的反代地址（例如 https://gh.你的名字.workers.dev）\n留空并确定 = 恢复公共镜像', cur);
+    if (v === null) return;
+    const t = v.trim().replace(/\/+$/, '');
+    if (!t) {
+      localStorage.removeItem('radar_mirror');
+      MIRROR_CACHE.clear();
+      paint();
+      return;
+    }
+    if (!/^https?:\/\//i.test(t)) {
+      hint.textContent = ' 要写完整的 https:// 地址';
+      return;
+    }
+    localStorage.setItem('radar_mirror', t);
+    MIRROR_CACHE.clear();
+    paint();
+  };
+})();
 
 (function initFromUrl() {
   const u = new URL(location.href);
