@@ -83,8 +83,29 @@ function setView(v) {
 // 在那边等于被忽略——搜索框打了字却没反应。现在三种部署方式行为一致。
 const CACHE = { daily: null, useful: null };
 
+// 与 server.py 的 SYNONYM 同一张表：中文词必须能搜到英文写法的仓库，
+// 否则「剪贴板」「越狱」这种词在英文项目上永远打不中。前端本地过滤后，这张表得跟着搬过来。
+const SYNONYM = {
+  'pdf': ['pdf'], '剪贴板': ['clipboard', '剪贴板'], '翻译': ['translat', '翻译'],
+  '桌面': ['desktop', '桌面'], '美化': ['theme', 'widget', '美化', '外观'],
+  '语音': ['tts', 'voice', '语音'], '视频': ['video', '视频'], '写作': ['writ', '写作', 'note'],
+  '监控': ['monitor', '监控'], '下载': ['download', '下载'], '游戏': ['game', '游戏'],
+  '越狱': ['jailbreak', 'sandbox', '越狱'], '代理': ['proxy', '代理'], '模型': ['model', '模型', 'llm'],
+  '图片': ['image', 'photo', '图片'], '备份': ['backup', '备份'], '搜索': ['search', '搜索'],
+  '笔记': ['note', '笔记', 'logseq', 'obsidian'], '相册': ['photo', '相册', 'immich'],
+};
+
+// 返回若干组：组内是「或」（搜 越狱 要能命中写 jailbreak 的英文仓库），
+// 组间是「与」（搜 剪贴板 备份 才要求两样都沾）。与 server.py 的 tokens() 同义。
 function tokenize(q) {
-  return (q || '').trim().toLowerCase().split(/[\s,，、/]+/).filter(Boolean);
+  const parts = (q || '').trim().toLowerCase().split(/[\s,，、/]+/).filter(Boolean);
+  return parts.map((t) => [...new Set([t].concat(SYNONYM[t] || []))]);
+}
+
+function matches(it, groups) {
+  if (!groups.length) return true;
+  const h = hay(it);
+  return groups.every((g) => g.some((t) => h.includes(t)));
 }
 
 function hay(it) {
@@ -111,8 +132,8 @@ function localUsefulScore(it) {
 function applyLocal(items, q, cat, sort) {
   let out = items || [];
   if (cat && cat !== '全部') out = out.filter((i) => (i.category || i.cat || '其他') === cat);
-  const ts = tokenize(q);
-  if (ts.length) out = out.filter((i) => { const h = hay(i); return ts.every((t) => h.includes(t)); });
+  const groups = tokenize(q);
+  if (groups.length) out = out.filter((i) => matches(i, groups));
   const by = out.slice();
   if (sort === 'new') {
     by.sort((a, b) => String(b.created_at || b.pushed || '').localeCompare(String(a.created_at || a.pushed || '')));
@@ -164,10 +185,7 @@ async function load() {
   const items = applyLocal(d.items, state.q, state.cat, state.sort);
   renderMeta(d.meta, items);
   renderCats(d.cats, d.meta.cat_counts);
-  renderHot48((d.hot48 || []).filter((i) => {
-    const ts = tokenize(state.q);
-    return !ts.length || ts.every((t) => hay(i).includes(t));
-  }));
+  renderHot48((d.hot48 || []).filter((i) => matches(i, tokenize(state.q))));
   renderFeed(items);
 }
 
@@ -269,7 +287,7 @@ function renderFeed(items) {
   $('#empty').hidden = items.length > 0;
   if (!items.length) $('#empty').textContent = state.q || state.cat !== '全部'
     ? '没有匹配的仓库。换个关键词，或点「全部」看所有分类。'
-    : '今天的榜单是空的。点右上角刷新，或等下一次 08:00 采集。';
+    : '今天的榜单是空的。下一次 08:00 采集后会自动更新。';
   $('#feed').innerHTML = items.map((it, i) => {
     const title = it.title_zh || it.title || it.name || it.id;
     const desc = it.desc_zh || it.desc || it.desc_en || '作者没有写描述。';

@@ -212,14 +212,21 @@ def attach_votes(items, key=None):
 # ---------- 检索 ----------
 
 def tokens(q):
+    """按空格/标点切成若干组，每组 = 原词 + 它的同义词。
+    组内是「或」（搜 越狱 就该命中写 jailbreak 的英文仓库），
+    组间是「与」（搜 剪贴板 备份 才是同时要两样）。
+    早先版本把同义词摊平成一维、再对每个词做 AND，「越狱」于是要求仓库同时出现
+    越狱、jailbreak、sandbox 三个词，实际等于搜不到。"""
     q = (q or "").strip().lower()
     if not q:
         return []
     parts = [t for t in re.split(r"[\s,，、/]+", q) if t]
-    extra = []
-    for t in parts:
-        extra += SYNONYM.get(t, [])
-    return list(dict.fromkeys(parts + extra))
+    return [list(dict.fromkeys([t] + SYNONYM.get(t, []))) for t in parts]
+
+
+def matches(it, groups):
+    h = haystack(it)
+    return all(any(x in h for x in g) for g in groups)
 
 
 def haystack(it):
@@ -340,7 +347,7 @@ def feed(q="", cat="", sort="star", key=None):
         items = [i for i in items if i.get("category", "其他") == cat]
     ts = tokens(q)
     if ts:
-        items = [i for i in items if all(t in haystack(i) for t in ts)]
+        items = [i for i in items if matches(i, ts)]
     items = attach_votes(order(items, sort), key)
     series = history_series()
     for it in items:
@@ -371,13 +378,13 @@ def useful(q="", cat="", sort="star", key=None):
         items = [i for i in items if i.get("cat", "其他") == cat]
     ts = tokens(q)
     if ts:
-        items = [i for i in items if all(t in haystack(i) for t in ts)]
+        items = [i for i in items if matches(i, ts)]
     items = attach_votes(order(items, sort), key)
     hot = [i for i in load_feed().get("items", []) if i.get("curated")]
     if cat and cat not in ("全部", ""):
         hot = [i for i in hot if (i.get("category") or i.get("cat")) == cat]
     if ts:
-        hot = [i for i in hot if all(t in haystack(i) for t in ts)]
+        hot = [i for i in hot if matches(i, ts)]
     hot = attach_votes(order(hot, "useful"), key)[:6]
     return {"kind": "useful", "hot48": hot, "meta": {"counts": {"listed": listed, "shown": len(items)},
                                       "year": year, "updated_at": upd, "rotate_due": due,
