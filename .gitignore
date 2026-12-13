@@ -9,3 +9,6 @@ __pycache__/
 dist/
 qr_login.png
 douyin_token.json
+
+# 抖音素材：shots/ 是页面截图原件，build/ 是配音与分段中间件（可重新生成）
+social/douyin/build/

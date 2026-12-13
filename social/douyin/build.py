@@ -2,6 +2,9 @@ import asyncio, json, os, subprocess
 from PIL import Image, ImageDraw, ImageFont
 import edge_tts
 
+SRC, TMP = "shots", "build"   # SRC=页面截图原件，TMP=配音与分段中间件
+os.makedirs(TMP, exist_ok=True)
+
 W, H = 1080, 1920
 FONT = "/system/fonts/NotoSansCJK-Regular.ttc"
 REG, BOLD = 2, 262146
@@ -79,11 +82,11 @@ SEGS = [
     ("我做了个站，只抓过去四十八小时新建的仓库。",
      title_frame([[("我只抓", WHITE)], [("过去 48 小时", YEL)], [("新建的仓库", WHITE)]]), None),
     ("今天上架八十三个，每个都写了中文说明：这是干嘛的，一眼就懂。",
-     shot_frame("cap_top.png", "83 个今日上架", "每个都配了中文说明，不用点进去猜"), None),
+     shot_frame(f"{SRC}/cap_top.png", "83 个今日上架", "每个都配了中文说明，不用点进去猜"), None),
     ("好用榜那些，是我自己装过、确实用得下去的，一个都没凑数。",
-     shot_frame("cap_useful.png", "好用榜 21 个", "我自己装过、用得下去的，不凑数"), None),
+     shot_frame(f"{SRC}/cap_useful.png", "好用榜 21 个", "我自己装过、用得下去的，不凑数"), None),
     ("点开还会告诉你，它要 Docker，还是下载就能用。",
-     shot_frame("cap_detail.png", "点开就知道怎么装", "要 Docker、pip 安装，还是下载即用"), None),
+     shot_frame(f"{SRC}/cap_detail.png", "点开就知道怎么装", "要 Docker、pip 安装，还是下载即用"), None),
     ("纯 Python 写的，开源免费，跑自己电脑上就行。",
      title_frame([[("开源免费", GREEN)], [("无数据库 · 无构建", WHITE)], [("python3 server.py", WHITE)], [("就能跑", DIM)]],
                  "开源免费 · GitHub 上搜得到"), None),
@@ -92,10 +95,10 @@ SEGS = [
 async def main():
     clips, audios = [], []
     for i, (text, frame, _) in enumerate(SEGS):
-        mp3 = f"seg{i}.mp3"; await say(text, mp3)
+        mp3 = f"{TMP}/seg{i}.mp3"; await say(text, mp3)
         d = dur(mp3) + 0.45
-        png = f"seg{i}.png"; frame.save(png)
-        mp4 = f"seg{i}.mp4"
+        png = f"{TMP}/seg{i}.png"; frame.save(png)
+        mp4 = f"{TMP}/seg{i}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", png,
                         "-t", f"{d:.2f}", "-vf",
                         "zoompan=z='min(zoom+0.00035,1.05)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,format=yuv420p",
@@ -104,17 +107,17 @@ async def main():
 
     for i, (mp3, d) in enumerate(audios):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3,
-                        "-af", f"apad=whole_dur={d:.2f}", "-c:a", "aac", "-b:a", "128k", f"a{i}.m4a"], check=True)
-    with open("alist.txt", "w") as f:
+                        "-af", f"apad=whole_dur={d:.2f}", "-c:a", "aac", "-b:a", "128k", f"{TMP}/a{i}.m4a"], check=True)
+    with open(f"{TMP}/alist.txt", "w") as f:
         for i in range(len(audios)):
             f.write(f"file 'a{i}.m4a'\n")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "alist.txt",
-                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,apad=pad_dur=0.4", "-c:a", "aac", "-b:a", "128k", "voice.m4a"], check=True)
-    with open("vlist.txt", "w") as f:
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{TMP}/alist.txt",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,apad=pad_dur=0.4", "-c:a", "aac", "-b:a", "128k", f"{TMP}/voice.m4a"], check=True)
+    with open(f"{TMP}/vlist.txt", "w") as f:
         for c in clips:
-            f.write(f"file '{c}'\n")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "vlist.txt",
-                    "-c", "copy", "video.mp4"], check=True)
-    print("total", dur("video.mp4"))
+            f.write(f"file '{os.path.basename(c)}'\n")   # 清单在 TMP 内，路径相对清单目录
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{TMP}/vlist.txt",
+                    "-c", "copy", f"{TMP}/video.mp4"], check=True)
+    print("total", dur(f"{TMP}/video.mp4"))
 
 asyncio.run(main())
