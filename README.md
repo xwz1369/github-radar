@@ -63,6 +63,36 @@ RADAR_PORT=9000 RADAR_HOST=0.0.0.0 RADAR_TRUST_PROXY=1 python3 server.py
 
 静态版与离线包里投票按钮会退化成只读：没有后端就没有投票，这一点在页面上不隐藏。
 
+## 国内网络下打不开，怎么办
+
+GitHub 在国内时通时不通，用户卡住的地方通常不是「站点没打开」，而是「点进仓库页白屏 / 报 Oops」。所以站点把两件事拆开了：**看内容不依赖跳转，跳转失败有备用路径**。
+
+| 场景 | 页面上怎么走 |
+| --- | --- |
+| README 想看 | 详情页直接渲染：先读本站缓存的 README，取不到就退到 jsDelivr 的 GitHub 镜像（`cdn.jsdelivr.net/gh/<owner>/<repo>@main/README.md`），离线单文件里同样有效 |
+| 要 star / 提 issue | 详情页三个按钮：「打开 GitHub」（直连）、「镜像打开」、「复制链接」 |
+| 「镜像打开」怎么选 | 点击时并发探测 5 个公共反代，**按清单顺序**取第一个通的，不按响应快慢挑 |
+| 所有镜像都不通 | 自动把 `https://github.com/<owner>/<repo>` 复制到剪贴板，换网络或换客户端打开 |
+
+镜像清单（顺序即优先级）：
+
+```
+https://gh-proxy.com/https://github.com/<id>      反代，实测可用
+https://ghfast.top/https://github.com/<id>        反代
+https://ghproxy.net/https://github.com/<id>       反代
+https://hub.gitmirror.com/https://github.com/<id> 反代
+https://kkgithub.com/<id>                          整站镜像，排在最后
+```
+
+前四条是把原始链接当参数转发，目标仓库存在与否由 GitHub 回答，所以路径一定对；最后一条是整站镜像，未收录的仓库会返回 404，因此即便它响应更快也排在后面。
+
+**两条边界，写在这里免得被当成 bug：**
+
+1. 镜像都是第三方公共服务，随时可能失效；失效时「镜像打开」会自动跳过它，页面不会因此白屏。
+2. 探测只能判断「这个域名连得上」，判断不了「这个仓库在你的网络里能不能加载完整页面」。要完全可控，就自己反代：Cloudflare Worker 里把 `https://github.com/` 换成自己的域名转发一次，把地址填进 `web/app.js` 的 `MIRRORS` 数组第一位即可。
+
+站点自身若被墙（`github.io` 域名在国内不稳定），可以直接用离线单文件 `dist/radar-offline.html`，或把同一个文件放到任意能访问的静态托管上——它不依赖后端、不依赖 GitHub。
+
 ## 数据从哪来（不花钱）
 
 | 用途 | 来源 | 说明 |

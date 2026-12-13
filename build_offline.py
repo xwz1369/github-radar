@@ -45,6 +45,7 @@ def build():
 window.__RADAR__ = %s;
 (function () {
   var D = window.__RADAR__;
+  var nativeFetch = window.fetch.bind(window);   // 站外的 CDN（如 jsDelivr）要放行
   var replies = {
     '/api/status': function () { return D.status; },
     '/api/feed': function () { return D.feed; },
@@ -53,7 +54,7 @@ window.__RADAR__ = %s;
   window.fetch = function (url, opt) {
     var s = String(url), q = s.indexOf('?') >= 0 ? s.slice(s.indexOf('?') + 1) : '';
     var path = s.split('?')[0];
-    if (path.indexOf('/api/') < 0) return Promise.reject(new Error('offline'));
+    if (path.indexOf('/api/') < 0) return nativeFetch(url, opt);
     var body, code = 200;
     if (/\\/api\\/repo$/.test(path)) {
       var id = decodeURIComponent((q.match(/id=([^&]*)/) || [])[1] || '');
@@ -61,6 +62,8 @@ window.__RADAR__ = %s;
       if (!body) { body = { error: '离线包里没有这条' }; code = 404; }
     } else if (replies[path]) {
       body = replies[path]();
+    } else if (/\\/api\\/readme$/.test(path)) {
+      body = '';            // 让前端去 jsDelivr 取原文，而不是拿到一段错误 JSON
     } else if (/\\/api\\/(vote|suggest|refresh)$/.test(path)) {
       body = { ok: true, offline: true, message: '离线包不联网，这一下没记下来' };
     } else {

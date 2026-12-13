@@ -9,7 +9,7 @@ const VIEWS = {
     title: '别再瞎逛 GitHub 了',
     hero: '每天新增的开源仓库，人工整理成一句话能看懂的样子。',
     ph: '搜你想解决的问题，比如 剪贴板 / PDF / 越狱',
-    foot: '数据来自 GitHub Search API · 只上榜人工整理过的条目，没写卡的不上架',
+    foot: '数据来自 GitHub Search API · 只上榜人工整理过的条目，没写卡的不上架 · GitHub 打不开时，详情页可用「镜像打开」或复制链接',
     api: '/api/feed',
   },
   useful: {
@@ -24,6 +24,38 @@ const VIEWS = {
 
 const state = { view: 'daily', q: '', cat: '全部', sort: 'star' };
 const voted = JSON.parse(localStorage.getItem('radar_voted') || '{}');
+// GitHub 在国内经常连不上。做法是社区通用的那套：把原始链接套一层公共反代，
+// 再多备几个，点击时并发探测、谁先通就跳谁；全都不通则退回复制链接。
+const MIRRORS = [
+  (id) => `https://gh-proxy.com/https://github.com/${id}`,
+  (id) => `https://ghfast.top/https://github.com/${id}`,
+  (id) => `https://ghproxy.net/https://github.com/${id}`,
+  (id) => `https://hub.gitmirror.com/https://github.com/${id}`,
+  (id) => `https://kkgithub.com/${id}`,
+];
+const MIRROR_CACHE = new Map();
+
+function probe(url, ms = 2600) {
+  return new Promise((resolve) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { ctrl.abort(); resolve(false); }, ms);
+    fetch(url, { mode: 'no-cors', signal: ctrl.signal, cache: 'no-store' })
+      .then(() => { clearTimeout(timer); resolve(true); })
+      .catch(() => { clearTimeout(timer); resolve(false); });
+  });
+}
+
+async function pickMirror(id) {
+  if (MIRROR_CACHE.has(id)) return MIRROR_CACHE.get(id);
+  const urls = MIRRORS.map((f) => f(id));
+  // 并发探测、按清单顺序取第一个通的：整站镜像（如 kkgithub）对没收录的仓库会返回 404，
+  // 所以真正的反代必须排在前面，不能谁先回包就用谁。
+  const oks = await Promise.all(urls.map((u) => probe(u)));
+  const idx = oks.indexOf(true);
+  const hit = idx >= 0 ? urls[idx] : null;
+  MIRROR_CACHE.set(id, hit);
+  return hit;
+}
 const DEV = (() => {
   let d = localStorage.getItem('radar_dev');
   if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem('radar_dev', d); }
@@ -264,11 +296,41 @@ async function openRepo(id) {
     ${voteHtml(it)}
     <div class="btns">
       <a class="p" href="${esc(it.url)}" target="_blank" rel="noreferrer">打开 GitHub</a>
-      ${it.homepage ? `<a class="s" href="${esc(it.homepage)}" target="_blank" rel="noreferrer">项目主页</a>` : ''}
+      <button class="s" type="button" data-mirror="${esc(it.id)}">镜像打开</button>
+      <button class="s" type="button" data-copy="${esc(it.url)}">复制链接</button>
     </div>
+    <p class="ghint">GitHub 打不开很常见：下面的 README 是站内渲染的，不跳转也能看；要 star 或提 issue，再用「镜像打开」或复制链接到能访问的环境。</p>
+    ${it.homepage ? `<p class="ghint"><a href="${esc(it.homepage)}" target="_blank" rel="noreferrer">项目主页 ↗</a></p>` : ''}
     <div class="md" id="md">正在读取 README…</div>`;
   $('#sheet').hidden = false;
   body.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
+  body.querySelectorAll('[data-mirror]').forEach((btn) => {
+    btn.onclick = async () => {
+      const id = btn.dataset.mirror;
+      btn.textContent = '找一个能开的…';
+      const url = await pickMirror(id);
+      btn.textContent = '镜像打开';
+      if (url) window.open(url, '_blank', 'noreferrer');
+      else {
+        try { await navigator.clipboard.writeText(`https://github.com/${id}`); } catch { window.prompt('复制这个链接：', `https://github.com/${id}`); }
+        btn.textContent = '都连不上，已复制';
+        setTimeout(() => { btn.textContent = '镜像打开'; }, 2400);
+      }
+    };
+  });
+  body.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.onclick = async () => {
+      const link = btn.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(link);
+        btn.textContent = '已复制';
+      } catch {
+        btn.textContent = '长按复制失败';
+        window.prompt('复制这个链接：', link);
+      }
+      setTimeout(() => { btn.textContent = '复制链接'; }, 2200);
+    };
+  });
   body.querySelectorAll('.votebar button').forEach((b) => {
     b.onclick = async () => {
       const dir = Number(b.dataset.dir);
@@ -289,7 +351,7 @@ async function openRepo(id) {
     };
   });
 
-  const txt = await (await fetch(`/api/readme?id=${encodeURIComponent(it.id)}`)).text();
+  const txt = await readmeText(it);
   const dep = $('#deploy');
   if (dep && !txt.startsWith('__ERROR__')) {
     const hint = deployHint(txt);
@@ -297,7 +359,26 @@ async function openRepo(id) {
   }
   $('#md').innerHTML = txt.startsWith('__ERROR__')
     ? `<p>README 读取失败：${esc(txt.slice(10, 160))}</p><p>可以直接点上面的按钮去 GitHub 看。</p>`
-    : md2html(txt);
+    : (md2html(txt) + '<p class="ghint">以上内容来自仓库 README 的缓存或 jsDelivr 镜像，与 GitHub 上的原文一致。</p>');
+}
+
+// README 取文顺序：本站缓存（/api/readme）→ jsDelivr 的 GitHub 镜像（国内通常比 github.com 好连）
+async function readmeText(it) {
+  try {
+    const r = await fetch(`/api/readme?id=${encodeURIComponent(it.id)}`);
+    const t = await r.text();
+    if (t && !t.startsWith('__ERROR__') && t.trim().length > 20 && !/^\s*\{/.test(t)) return t;
+  } catch { /* 静态版没有后端，继续往下 */ }
+  for (const ref of ['main', 'master']) {
+    try {
+      const r = await fetch(`https://cdn.jsdelivr.net/gh/${it.id}@${ref}/README.md`, { cache: 'no-store' });
+      if (r.ok) {
+        const t = await r.text();
+        if (t.trim().length > 20) return t;
+      }
+    } catch { /* 换下一个分支名 */ }
+  }
+  return '__ERROR__ README 没能取到（本站缓存与 jsDelivr 都不可用）';
 }
 
 function closeSheet() { $('#sheet').hidden = true; }
