@@ -78,25 +78,97 @@ function setView(v) {
   load();
 }
 
-async function load() {
-  const c = VIEWS[state.view];
-  const url = `${c.api}?q=${encodeURIComponent(state.q)}&cat=${encodeURIComponent(state.cat)}&sort=${state.sort}&dev=${encodeURIComponent(DEV)}`;
-  let d;
-  try {
-    const r = await fetch(url);
-    d = await r.json();
-    if (!r.ok || d.error) throw new Error(d.error || r.status);
-  } catch (err) {
-    $('#empty').hidden = false;
-    $('#empty').textContent = `加载失败：${err.message}。稍后重试，或刷新页面。`;
-    $('#feed').innerHTML = '';
-    $('#hot48').hidden = true;
-    return;
+// 数据只取一次全量，搜索/分类/排序都在前端算。
+// 原因：静态托管（gh-pages）和离线单文件没有后端，`?q=` 过去是发给 /api/feed 的，
+// 在那边等于被忽略——搜索框打了字却没反应。现在三种部署方式行为一致。
+const CACHE = { daily: null, useful: null };
+
+function tokenize(q) {
+  return (q || '').trim().toLowerCase().split(/[\s,，、/]+/).filter(Boolean);
+}
+
+function hay(it) {
+  return [it.id, it.name, it.title_zh, it.title, it.desc_zh, it.desc, it.desc_en, it.why,
+    it.category, it.cat, it.lang, it.audience, (it.topics || []).join(' ')]
+    .filter(Boolean).join(' ').toLowerCase();
+}
+
+// 与 server.py 的 useful_score 保持一致：投票 > 人工筛过 > star 热度 > 近期活跃
+function localUsefulScore(it) {
+  const v = it.votes || {};
+  const score = (v.score || 0) * 3;
+  const curated = it.curated ? 2 : 0;
+  const star = Math.min((it.star || 0) / 100000, 1) * 0.5;
+  let fresh = 0.5;
+  const p = String(it.updated || it.pushed || '').slice(0, 10);
+  if (p) {
+    const days = (Date.now() - new Date(p + 'T00:00:00').getTime()) / 86400000;
+    if (!Number.isNaN(days)) fresh = days <= 30 ? 1.0 : 0.2;
   }
-  renderMeta(d.meta, d.items);
+  return score + curated + star + fresh;
+}
+
+function applyLocal(items, q, cat, sort) {
+  let out = items || [];
+  if (cat && cat !== '全部') out = out.filter((i) => (i.category || i.cat || '其他') === cat);
+  const ts = tokenize(q);
+  if (ts.length) out = out.filter((i) => { const h = hay(i); return ts.every((t) => h.includes(t)); });
+  const by = out.slice();
+  if (sort === 'new') {
+    by.sort((a, b) => String(b.created_at || b.pushed || '').localeCompare(String(a.created_at || a.pushed || '')));
+  } else if (sort === 'useful') {
+    by.sort((a, b) => localUsefulScore(b) - localUsefulScore(a) || (b.star || 0) - (a.star || 0));
+  } else {
+    by.sort((a, b) => (a.nodesc ? 1 : 0) - (b.nodesc ? 1 : 0) || (b.star || 0) - (a.star || 0));
+  }
+  return by;
+}
+
+
+// 地址栏就是状态：?q=关键词&view=daily|useful&sort=star|useful|new&cat=分类&repo=owner/name
+// 搜索一次就能把链接发人、刷新不回退、浏览器返回键能关详情。
+function syncUrl() {
+  const u = new URL(location.href);
+  const set = (k, v, def) => { if (v && v !== def) u.searchParams.set(k, v); else u.searchParams.delete(k); };
+  set('q', state.q, '');
+  set('view', state.view, 'daily');
+  set('sort', state.sort, 'star');
+  set('cat', state.cat, '全部');
+  history.replaceState(history.state || {}, '', u);
+}
+
+function setRepoParam(id) {
+  const u = new URL(location.href);
+  if (id) u.searchParams.set('repo', id); else u.searchParams.delete('repo');
+  history.pushState({ repo: id || null }, '', u);
+}
+
+async function load() {
+  syncUrl();
+  const c = VIEWS[state.view];
+  let d = CACHE[state.view];
+  if (!d) {
+    try {
+      const r = await fetch(`${c.api}?q=&cat=&sort=star&dev=${encodeURIComponent(DEV)}`);
+      d = await r.json();
+      if (!r.ok || d.error) throw new Error(d.error || r.status);
+      CACHE[state.view] = d;
+    } catch (err) {
+      $('#empty').hidden = false;
+      $('#empty').textContent = `加载失败：${err.message}。稍后重试，或刷新页面。`;
+      $('#feed').innerHTML = '';
+      $('#hot48').hidden = true;
+      return;
+    }
+  }
+  const items = applyLocal(d.items, state.q, state.cat, state.sort);
+  renderMeta(d.meta, items);
   renderCats(d.cats, d.meta.cat_counts);
-  renderHot48(d.hot48);
-  renderFeed(d.items);
+  renderHot48((d.hot48 || []).filter((i) => {
+    const ts = tokenize(state.q);
+    return !ts.length || ts.every((t) => hay(i).includes(t));
+  }));
+  renderFeed(items);
 }
 
 function renderBanner(m) {
@@ -264,7 +336,7 @@ function renderFeed(items) {
   });
 }
 
-async function openRepo(id) {
+async function openRepo(id, fromHistory) {
   let it;
   try {
     const r = await fetch(`/api/repo?id=${encodeURIComponent(id)}&dev=${encodeURIComponent(DEV)}`);
@@ -277,6 +349,7 @@ async function openRepo(id) {
     $('#sheetBody').querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
     return;
   }
+  if (!fromHistory) setRepoParam(id);
   const body = $('#sheetBody');
   const isUseful = it.kind === 'useful';
   body.innerHTML = `
@@ -382,7 +455,19 @@ async function readmeText(it) {
   return '__ERROR__ README 没能取到（本站缓存与 jsDelivr 都不可用）';
 }
 
-function closeSheet() { $('#sheet').hidden = true; }
+function closeSheet() {
+  $('#sheet').hidden = true;
+  const u = new URL(location.href);
+  if (u.searchParams.get('repo')) {
+    u.searchParams.delete('repo');
+    history.replaceState({}, '', u);
+  }
+}
+
+window.addEventListener('popstate', () => {
+  const repo = new URL(location.href).searchParams.get('repo');
+  if (repo) openRepo(repo, true); else closeSheet();
+});
 
 /* 部署成本：只看已经下载到本地的 README，不引入新的抓取源 */
 function deployHint(txt) {
@@ -487,4 +572,21 @@ function flash(el, msg) {
 
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
-setView('daily');
+(function initFromUrl() {
+  const u = new URL(location.href);
+  const q = u.searchParams.get('q');
+  const view = u.searchParams.get('view');
+  const sort = u.searchParams.get('sort');
+  const cat = u.searchParams.get('cat');
+  const repo = u.searchParams.get('repo');
+  if (q) { state.q = q; const el = document.getElementById('q'); if (el) el.value = q; }
+  setView(VIEWS[view] ? view : 'daily');
+  if (sort && ['star', 'useful', 'new'].includes(sort) && !(view === 'useful' && sort === 'new')) {
+    state.sort = sort;
+    document.querySelectorAll('.sortbtns button').forEach((b) => b.classList.toggle('on', b.dataset.sort === sort));
+  }
+  if (cat) state.cat = cat;
+  syncUrl();
+  load();
+  if (repo) openRepo(repo, true);
+})();
