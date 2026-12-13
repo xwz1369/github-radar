@@ -52,6 +52,22 @@ RADAR_PORT=9000 RADAR_HOST=0.0.0.0 RADAR_TRUST_PROXY=1 python3 server.py
 
 默认只听 `127.0.0.1`。要给别的设备看才设 `RADAR_HOST=0.0.0.0`；放在 nginx / Cloudflare 后面才设 `RADAR_TRUST_PROXY=1`，否则代理头可伪造、限流形同虚设。
 
+## 搜索与分享链接
+
+搜索框里的字会写进地址栏，链接可以直接发给别人：
+
+| 链接 | 打开后 |
+| --- | --- |
+| `?q=剪贴板` | 已填好关键词并显示结果 |
+| `?q=pdf&sort=useful` | 按好用度排好序的结果 |
+| `?view=useful` | 直接进好用榜 |
+| `?repo=owner/name` | 直接弹出这个仓库的详情页 |
+
+浏览器的返回键会关掉详情页，不会把整站退回上一页。
+
+过滤和排序都在浏览器里算：静态托管的那份、离线单文件、本机服务，三处行为一致。
+早先版本把关键词交给 `/api/feed?q=` 处理，静态版没有后端，于是搜索框打了字却没反应——这是这一节存在的起因。
+
 ## 三种打开方式
 
 | 方式 | 地址 | 适合 |
@@ -59,6 +75,7 @@ RADAR_PORT=9000 RADAR_HOST=0.0.0.0 RADAR_TRUST_PROXY=1 python3 server.py
 | 本机服务 | `http://127.0.0.1:8848` | 自己电脑上看，数据实时 |
 | 局域网 | `RADAR_HOST=0.0.0.0 ./start.sh` 后访问 `http://<本机内网IP>:8848` | 同一 Wi-Fi 下的手机、平板 |
 | 公网静态版 | `https://xwz1369.github.io/github-radar/` | 发给别人看；是快照，投票与刷新不可用 |
+| 离线单文件 | `dist/radar-offline.html`（也复制到手机 Download/DSH-Go/） | 完全断网；数据打包在文件里 |
 | 离线单文件 | `python3 build_offline.py` 生成的 `dist/radar-offline.html` | 断网演示、拷到别的设备直接双击打开 |
 
 静态版与离线包里投票按钮会退化成只读：没有后端就没有投票，这一点在页面上不隐藏。

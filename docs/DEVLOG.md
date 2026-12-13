@@ -244,3 +244,20 @@ python3 review.py --cats
 ### 踩到的坑
 
 离线包的 fetch shim 原来是「非 `/api/` 一律 reject」，把 jsDelivr 也拦掉了，导致离线版 README 永远空白。现在只拦 `/api/*`，站外 CDN 走原生 fetch；`/api/readme` 明确返回空串而不是错误 JSON，让前端知道该去 CDN 取。
+
+## 第十二轮：搜索回到前端，链接可以直发（2026-12-13）
+
+问题：公网页上在搜索框打字，结果不变。原因是过滤在后端——`load()` 把 `q` 拼进
+`/api/feed?q=`，而 gh-pages 与离线单文件里没有后端，shim 返回的是全量快照，关键词被忽略。
+本机服务所以"看起来没问题"，掩盖了这个 bug 三天。
+
+改法：
+1. `web/app.js` 新增 `CACHE`、`tokenize()`、`hay()`、`localUsefulScore()`、`applyLocal()`；
+   数据取一次全量（`/api/feed?q=&cat=&sort=star`），分类、关键词、排序都在前端算。
+   `localUsefulScore` 与 server.py 的 `useful_score` 保持同一套权重（投票 3 > 人工卡 2 > star 0.5 > 活跃 1）。
+2. 地址栏即状态：`syncUrl()` 把 `q/view/sort/cat` 写回 query（`replaceState`，不堆历史）；
+   详情用 `setRepoParam()` 写 `repo` 并 `pushState`，关闭时 `replaceState` 抹掉。
+   `popstate` 负责返回键关闭详情；`initFromUrl()` 启动时恢复状态并直接打开 `?repo=`。
+
+验证：本机 `?q=claude` → 6 张卡、输入框回填；`?repo=Stirling-Tools/Stirling-PDF` → 弹层打开、
+返回键关闭；点卡片后 URL 带 `repo=`；离线单文件同三项通过，无 JS 报错。
