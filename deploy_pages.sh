@@ -10,6 +10,8 @@ python3 build_offline.py
 WT=/tmp/ghp-pages
 rm -rf "$WT"
 git worktree prune
+rm -rf "$WT"
+git branch -D gh-pages-tmp >/dev/null 2>&1 || true
 git worktree add --detach "$WT" > /dev/null
 cd "$WT"
 git checkout -q --orphan gh-pages-tmp
