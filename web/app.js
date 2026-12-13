@@ -392,7 +392,7 @@ async function openRepo(id, fromHistory) {
     </div>
     <p class="ghint">GitHub 打不开很常见：下面的 README 是站内渲染的，不跳转也能看；要 star 或提 issue，再用「镜像打开」或复制链接到能访问的环境。</p>
     ${it.homepage ? `<p class="ghint"><a href="${esc(it.homepage)}" target="_blank" rel="noreferrer">项目主页 ↗</a></p>` : ''}
-    <div class="md" id="md">正在读取 README…</div>`;
+    <div class="md" id="md">正在读取 README…（一般一两秒；超过十秒就点上面的「镜像打开」直接去 GitHub）</div>`;
   $('#sheet').hidden = false;
   body.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
   body.querySelectorAll('[data-mirror]').forEach((btn) => {
@@ -454,16 +454,23 @@ async function openRepo(id, fromHistory) {
 }
 
 // README 取文顺序：本站缓存（/api/readme）→ jsDelivr 的 GitHub 镜像（国内通常比 github.com 好连）
+function fetchT(url, opt, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opt, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
 async function readmeText(it) {
   try {
-    const r = await fetch(`/api/readme?id=${encodeURIComponent(it.id)}`);
+    const r = await fetchT(`/api/readme?id=${encodeURIComponent(it.id)}`, {}, 9000);
     if (!r.ok) throw new Error('no-backend');   // 静态版/离线包会 404，别把错误页当 README
     const t = await r.text();
     if (t && !t.startsWith('__ERROR__') && t.trim().length > 20 && !/^\s*\{/.test(t)) return t;
   } catch { /* 静态版没有后端，继续往下 */ }
   for (const ref of ['main', 'master']) {
     try {
-      const r = await fetch(`https://cdn.jsdelivr.net/gh/${it.id}@${ref}/README.md`, { cache: 'no-store' });
+      // main 分支给 8 秒、master 只给 4 秒：两个分支都挂住时，读者最多等 12 秒就该看到结论
+      const r = await fetchT(`https://cdn.jsdelivr.net/gh/${it.id}@${ref}/README.md`, { cache: 'no-store' }, ref === 'main' ? 8000 : 4000);
       if (r.ok) {
         const t = await r.text();
         if (t.trim().length > 20) return t;
