@@ -9,7 +9,7 @@ const VIEWS = {
     title: '别再瞎逛 GitHub 了',
     hero: '每天新增的开源仓库，人工整理成一句话能看懂的样子。',
     ph: '搜你想解决的问题，比如 剪贴板 / PDF / 越狱',
-    foot: '数据来自 GitHub Search API · 卡片为人工整理，未整理项标注原描述',
+    foot: '数据来自 GitHub Search API · 只上榜人工整理过的条目，没写卡的不上架',
     api: '/api/feed',
   },
   useful: {
@@ -174,7 +174,7 @@ function renderFeed(items) {
     const why = it.why ? `<p class="why">留给：${esc(it.why)}</p>` : '';
     const tag = it.curated
       ? `<span class="tag ${diffCls(it.difficulty)}">${esc(it.difficulty)}</span>`
-      : '<span class="tag raw">未整理 · 原描述</span>';
+      : '';
     const spark = sparkSvg(it.trend);
     const votesN = (it.votes && it.votes.total) ? `<span class="tag vote-tag">${it.votes.total} 人评过</span>` : '';
     return `<article class="card ${it.curated ? 'curated' : ''}" data-id="${esc(it.id)}">

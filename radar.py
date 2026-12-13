@@ -194,6 +194,22 @@ def status_write(**kw):
     return st
 
 
+def write_pending(pending):
+    """待整理清单：这些条目暂时不上榜，等写好中文卡再进。"""
+    path = os.path.join(DATA, "pending.md")
+    if not pending:
+        if os.path.exists(path):
+            os.remove(path)
+        return []
+    lines = ["# 待整理（暂未上架）", "",
+             f"共 {len(pending)} 条。补进 data/cards.json 后重新构建即可上架。", ""]
+    for it in sorted(pending, key=lambda x: -(x.get("star") or 0)):
+        lines.append(f"- [ ] `{it['id']}` ★{it.get('star') or 0} — {(it.get('desc_en') or '（无描述）')[:90]}")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return [it["id"] for it in pending]
+
+
 def build(hours=48, min_stars=15):
     status_write(last_attempt=dt.datetime.now().astimezone().isoformat(timespec="seconds"))
     raw = search_new(hours=hours, min_stars=min_stars)
@@ -216,8 +232,12 @@ def build(hours=48, min_stars=15):
         it["curated"] = bool(card)
         it["updated"] = (it["pushed_at"] or it["created_at"])[:10]
 
-    # 没描述、没 topic、也没人工卡片：不剔除（名字本身可能说明问题，比如 BC7AnalyticalEncoder），
-    # 只打标 + 在排序里降权，卡片上直说「作者没写描述」
+    # 没写中文卡的条目不上榜。
+    # 以前的做法是照旧入榜、卡片上挂一个「未整理·原描述」，等于把没做完的活展示给读者，
+    # 而且每天新抓的条目都会漏过来。现在一律先在 data/pending.md 里排队，整理完才上架。
+    pending = [it for it in clean if not it["curated"]]
+    clean = [it for it in clean if it["curated"]]
+
     for it in clean:
         it["nodesc"] = bool(not it["desc_en"] and not it.get("desc_zh")
                             and not it["topics"] and not it.get("curated"))
@@ -233,10 +253,12 @@ def build(hours=48, min_stars=15):
             "listed": len(clean),
             "filtered": total_raw - len(clean),
             "curated": sum(1 for i in clean if i["curated"]),
+            "pending_cards": len(pending),
         },
         "items": clean,
         "filtered_items": noise[:12],
     }
+    write_pending(pending)
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, "repos.json"), "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
@@ -391,6 +413,9 @@ if __name__ == "__main__":
         print(f"[radar] 采集失败：{type(e).__name__}: {e}")
         raise SystemExit(1)
     c = p["counts"]
-    print(f"[radar] 抓取 {c['fetched']} → 上架 {c['listed']}（过滤 {c['filtered']}，整理卡 {c['curated']}）")
+    print(f"[radar] 抓取 {c['fetched']} → 上架 {c['listed']}（过滤 {c['filtered']}，"
+          f"整理卡 {c['curated']}，待整理 {c.get('pending_cards', 0)}）")
+    if c.get('pending_cards'):
+        print(f"[radar] 有 {c['pending_cards']} 条没写中文卡，已排队到 data/pending.md，暂不上架")
     for it in p["items"][:12]:
         print(f"  {it['star']:>5}★ {it['category']:<7} {it['id']}")

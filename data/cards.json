@@ -1,147 +1,534 @@
 {
-  "_hidden": [
-    "MeshInfiltratorGuide/Lossless-Scaling-2026",
-    "KrakenMonitor/Ai-illustrator-2026",
-    "Brickpelocate/auslogics-boostspeed2026",
-    "Villageuepincers/GTA6-Vice-City-Port-Research",
-    "UniteArrowChaos/GTA6-Vice-City-PC-Research",
-    "WraithRegentBeam/GTA6-Vice-City-Windows-Research",
-    "YottaFlamingo/GTA6-Vice-City-Desktop-Research",
-    "LuciaCoder/rob-run-cheat-2026",
-    "LitCodes-x/rob-run-mod-menu",
-    "HelixRunnerTwist/Rob-Run-Cheat-2026",
-    "NetworkMinaret/ROBRUN-CHEAT",
-    "InfiltratorVice2/ROBRUN-CHEAT",
-    "ElephantPath/ROBRUN-CHEAT",
-    "Lunarterboost/Twitch-Follow-Bot",
-    "proofofian/treasury-deposit-tokens",
-    "proofofian/depositnet",
-    "proofofian/spendgate"
-  ],
-  "anomalyco/blood": {
-    "title": "blood：把 unsafe 从语法里删掉的系统语言",
-    "desc": "一门面向系统编程的新语言，走零 unsafe、类型化效应和值语义三条硬约束：内存安全由语言本身保证，副作用写在类型上，赋值即拷贝。作者放出的是语言本体，不是又一层包装。",
-    "audience": "想换掉 C/C++ 又受不了 Rust 学习曲线的人",
-    "cat": "开发工具"
-  },
-  "hejingzhouai/geminidock": {
-    "title": "GeminiDock：把 macOS 的 Gemini.app 变成可调用的 CLI",
-    "desc": "把 macOS 上的 Gemini.app（任务模式）转成纯后台、零弹窗的 CLI 和 MCP 子代理，供 Antigravity、Codex、Claude Code 这类编码代理直接调用，不弹窗口、不抢焦点。",
-    "audience": "在 Mac 上用编码代理、想把 Gemini 当工具调的人",
-    "cat": "AI 与模型"
-  },
-  "huami1314/Facet": {
-    "title": "Facet：改 iOS 钱包卡面、状态栏和系统外观",
-    "desc": "针对 iOS 16.0 到 27.3 RC 的系统定制工具，能改钱包卡面、状态栏和外观细节。属于越狱/半越狱工具链，装之前先确认自己的系统版本落在支持区间内。",
-    "audience": "已越狱、想个性化系统外观的 iPhone 用户",
-    "cat": "系统与美化"
-  },
-  "Dgkncn/antigravity-breakarmor": {
-    "title": "antigravity-breakarmor：Google Antigravity 一键满血部署套件",
-    "desc": "给 Google Antigravity（AGY）v4.5 用的一键部署套件：精简防截断规约、三阶段巩固 Hook、自动更新冻结、异步实时健康悬浮窗、一键无损回滚。解决的是长任务被截断和更新把配置冲掉这两件事。",
-    "audience": "用 Antigravity 跑长任务、被截断和自动更新折腾过的人",
-    "cat": "效率与自动化"
-  },
-  "lovisdotio/cloud-lab": {
-    "title": "cloud-lab：WebGL2 里的体积云实验场",
-    "desc": "用 WebGL 2 做的体积云：云团形态可复现（seeded formations）、气流有动画、光照实时计算。适合拿来做天空盒、游戏场景或者单纯看渲染。",
-    "audience": "做 3D 网页、需要天空/云层的开发者",
-    "cat": "图形与影像"
-  },
-  "zhenbai123/GPT-code-video-skills": {
-    "title": "GPT-code-video-skills：代码生成视频的技能包",
-    "desc": "一套让模型用代码生成视频的技能包，同时支持反推视频提示词和逆向拆解，作者标注适配 GPT、Claude、Gemini、Muse、豆包、千问、MiniMax，并说明融合了 rea-video 的源码。",
-    "audience": "做 AI 视频、想反过来拆别人片子的人",
-    "cat": "AI 与模型"
-  },
-  "xsser/agx": {
-    "title": "agx：把 Gemini Web Agent 桥成 API",
-    "desc": "作者称能把 Antigravity 和 Gemini 的配额翻倍：把 Gemini Web Agent（4 Carbon Deep Think）桥接进 API 使用。属于绕配额的灰产工具，稳定性取决于官方前端改动。",
-    "audience": "额度不够、愿意承担失效风险的开发者",
-    "cat": "AI 与模型"
-  },
-  "nyosegawa/irodori-cpu": {
-    "title": "irodori-cpu：纯 CPU 跑 Irodori-TTS 的快速运行时",
-    "desc": "为 Irodori-TTS v5 写的纯 CPU 高速运行时，没有显卡也能出声，作者注明 Muse 也能用。日文项目，README 以日文为主。",
-    "audience": "没有独显、想本地跑 TTS 的人",
-    "cat": "AI 与模型"
-  },
-  "rooootdev/blobswap": {
-    "title": "blobswap：iOS 17.0–27.3 沙箱逃逸",
-    "desc": "一个针对 iOS 17.0 到 27.3 的沙箱逃逸实现。属于安全研究性质的漏洞利用代码，作者明确标了影响版本区间。",
-    "audience": "iOS 安全研究、越狱生态的开发者",
-    "cat": "系统与美化"
-  },
-  "taza-ae/dubai-net-rental-yields": {
-    "title": "迪拜各区域公寓租金回报率数据",
-    "desc": "按区域统计迪拜公寓的毛租金回报率和净回报率（已扣服务费），数据可直接拿来做横向比较，不用自己翻房源平台。",
-    "audience": "看迪拜房产、要比回报率的投资者",
-    "cat": "数据与金融"
-  },
-  "flowith-ai/awesome-gpt-6.3-astra": {
-    "title": "1063 个用 GPT-6.3 Astra 做出来的东西",
-    "desc": "把 X 上用 GPT-6.3 Astra 做出来的 1063 个作品聚在一起，每条带封面、MP4 和制作方法。看的是别人怎么用，不是功能介绍。",
-    "audience": "找灵感、想看清别人怎么落地的人",
-    "cat": "学习与资料"
-  },
-  "w1379/Edinburgh-Through-the-Lens": {
-    "title": "雨后的爱丁堡：Blender 程序化重建老城",
-    "desc": "用 Blender 和 Python 程序化重建雨后的爱丁堡老城，从韦弗利桥到皇家一英里，包含 14 幅街景、一段 44 秒短片和两个可交互全景。作者放的是生成脚本而非手工建模文件。",
-    "audience": "做程序化场景、城市重建的美术与技术美术",
-    "cat": "图形与影像"
-  },
-  "heldeneye/storm-passage": {
-    "title": "storm-passage：开着小船穿过风暴",
-    "desc": "Three.js 写的 3D 浏览器小游戏：驾驶一艘小船在海上风暴里穿行。打开网页就能玩，不需要装客户端。",
-    "audience": "想在浏览器里玩点东西、或学 Three.js 的人",
-    "cat": "图形与影像"
-  },
-  "SamG-Coder/BlenderCLI": {
-    "title": "BlenderCLI：让 Blender 从命令行建模",
-    "desc": "Blender 的源码分支，加了直接命令行建模的能力：持久化 JSON 命令、自动 Cycles 渲染，可以脚本化跑批而不开图形界面。",
-    "audience": "要把 Blender 接进自动化流水线的技术美术",
-    "cat": "图形与影像"
-  },
-  "deepfates/inky": {
-    "title": "inky：面向 Apple Silicon 的本地分支写作工具",
-    "desc": "用基座模型而不是聊天机器人来做写作：本地运行、支持分支式写作，专为 Apple Silicon 优化，强调速度。",
-    "audience": "在 Mac 上写作、嫌聊天式交互打断思路的人",
-    "cat": "效率与自动化"
-  },
-  "AlexHash847/bug-bounty-platform": {
-    "title": "bug-bounty-platform：9 个 agent 的漏洞赏金流水线",
-    "desc": "AI 驱动的漏洞赏金自动化：9 个 agent 分工，带 scope 控制器，每个 agent 可单独指定模型，覆盖侦察到漏洞验证。scope 控制器是它和自己的区别点。",
-    "audience": "做众测、想把侦察环节自动化的人",
-    "cat": "开发工具"
-  },
-  "Pauli1Go/a12z-linux": {
-    "title": "a12z-linux：在 iPad Pro 2020 上跑 Debian 13",
-    "desc": "在 iPad Pro 2020（A12Z）上装 Debian 13 + GNOME 的完整补丁栈、构建、安装和启动流程，属于把平板变 Linux 机器的硬核折腾。",
-    "audience": "手里有 A12Z iPad、想装桌面 Linux 的人",
-    "cat": "系统与美化"
-  },
-  "sajjadmrx/Trace": {
-    "title": "Trace：Windows 实时活动监控",
-    "desc": "用 Rust 写的 Windows 实时监控：进程活动、防火墙变更、网络连接三类事件一起看，适合排查「谁在偷偷连网」。",
-    "audience": "想看清本机进程和网络行为的 Windows 用户",
-    "cat": "系统与美化"
-  },
-  "Leonxlnx/watershed": {
-    "title": "watershed：用 Python 渲染 40 秒 4K60 航拍片",
-    "desc": "用 Python、ModernGL 做程序化 3D 地形，渲染出一段 40 秒的 4K60 航拍风格影片。整套是代码生成，不含素材库。",
-    "audience": "做程序化影像、想脱离素材的人",
-    "cat": "图形与影像"
-  },
-  "11charts/11charts-app": {
-    "title": "11charts：免费的加密货币订单流终端",
-    "desc": "免费的加密订单流终端，包含 footprint 图、delta 集群、CVD、TPO 和大单追踪，定位是替代收费的订单流软件。",
-    "audience": "做日内交易、要看订单流的人",
-    "cat": "数据与金融"
-  },
-  "mehmetdemir-tr/TurkishRS": {
-    "title": "TurkishRS：用土耳其语语法写 Rust",
-    "desc": "把 Rust 的关键字和语法换成土耳其语写法的实验项目，能编译，属于语言玩具。",
-    "audience": "看个乐、或研究语法层改造的人",
-    "cat": "开发工具"
-  }
+ "_hidden": [
+  "MeshInfiltratorGuide/Lossless-Scaling-2026",
+  "KrakenMonitor/Ai-illustrator-2026",
+  "Brickpelocate/auslogics-boostspeed2026",
+  "Villageuepincers/GTA6-Vice-City-Port-Research",
+  "UniteArrowChaos/GTA6-Vice-City-PC-Research",
+  "WraithRegentBeam/GTA6-Vice-City-Windows-Research",
+  "YottaFlamingo/GTA6-Vice-City-Desktop-Research",
+  "LuciaCoder/rob-run-cheat-2026",
+  "LitCodes-x/rob-run-mod-menu",
+  "HelixRunnerTwist/Rob-Run-Cheat-2026",
+  "NetworkMinaret/ROBRUN-CHEAT",
+  "InfiltratorVice2/ROBRUN-CHEAT",
+  "ElephantPath/ROBRUN-CHEAT",
+  "Lunarterboost/Twitch-Follow-Bot",
+  "proofofian/treasury-deposit-tokens",
+  "proofofian/depositnet",
+  "proofofian/spendgate",
+  "KJGX66F/FreeNexaNode",
+  "maxdeg0/awesome-astra-trading",
+  "RitOnchain/awesome-gpt-6.3-astra-trading",
+  "VR-Jobs/ChatGPT-6.3-Astra-1000-Video-Prompts",
+  "chuplung/grokbot-x-astra",
+  "FiberBailiffGather/easeus-data-recovery-wizard-2026Build",
+  "Rhythmduchange/CCleaner-Latest2026BuildProfessional",
+  "Granitezoapplaud/Autodesk-AutoCAD-2027-AI",
+  "AbjurerSucceed/cinema-4d-Latest2026-AI",
+  "ProvostSewer/topaz-video-enhancement-2026",
+  "DivergeCraneFaucet14/crosshair-x-free",
+  "CyberTacobell/faceit-physmem",
+  "Ngln01ennn/unbanned",
+  "FabledUrchinPrevail/chatgpt-credentials-universal",
+  "DahSidiAbdallah/dorgenark",
+  "kickturn/wmadecrypt",
+  "TakanasiKotori/JavMaster-Release",
+  "1315142669-oss/gpt",
+  "HarmonicScreen/robrun-spoofer",
+  "Dgkncn/codex-breakarmor",
+  "hseons/HDManager"
+ ],
+ "anomalyco/blood": {
+  "title": "blood：把 unsafe 从语法里删掉的系统语言",
+  "desc": "一门面向系统编程的新语言，走零 unsafe、类型化效应和值语义三条硬约束：内存安全由语言本身保证，副作用写在类型上，赋值即拷贝。作者放出的是语言本体，不是又一层包装。",
+  "audience": "想换掉 C/C++ 又受不了 Rust 学习曲线的人",
+  "cat": "开发工具"
+ },
+ "hejingzhouai/geminidock": {
+  "title": "GeminiDock：把 macOS 的 Gemini.app 变成可调用的 CLI",
+  "desc": "把 macOS 上的 Gemini.app（任务模式）转成纯后台、零弹窗的 CLI 和 MCP 子代理，供 Antigravity、Codex、Claude Code 这类编码代理直接调用，不弹窗口、不抢焦点。",
+  "audience": "在 Mac 上用编码代理、想把 Gemini 当工具调的人",
+  "cat": "AI 与模型"
+ },
+ "huami1314/Facet": {
+  "title": "Facet：改 iOS 钱包卡面、状态栏和系统外观",
+  "desc": "针对 iOS 16.0 到 27.3 RC 的系统定制工具，能改钱包卡面、状态栏和外观细节。属于越狱/半越狱工具链，装之前先确认自己的系统版本落在支持区间内。",
+  "audience": "已越狱、想个性化系统外观的 iPhone 用户",
+  "cat": "系统与美化"
+ },
+ "Dgkncn/antigravity-breakarmor": {
+  "title": "antigravity-breakarmor：Google Antigravity 一键满血部署套件",
+  "desc": "给 Google Antigravity（AGY）v4.5 用的一键部署套件：精简防截断规约、三阶段巩固 Hook、自动更新冻结、异步实时健康悬浮窗、一键无损回滚。解决的是长任务被截断和更新把配置冲掉这两件事。",
+  "audience": "用 Antigravity 跑长任务、被截断和自动更新折腾过的人",
+  "cat": "效率与自动化"
+ },
+ "lovisdotio/cloud-lab": {
+  "title": "cloud-lab：WebGL2 里的体积云实验场",
+  "desc": "用 WebGL 2 做的体积云：云团形态可复现（seeded formations）、气流有动画、光照实时计算。适合拿来做天空盒、游戏场景或者单纯看渲染。",
+  "audience": "做 3D 网页、需要天空/云层的开发者",
+  "cat": "图形与影像"
+ },
+ "zhenbai123/GPT-code-video-skills": {
+  "title": "GPT-code-video-skills：代码生成视频的技能包",
+  "desc": "一套让模型用代码生成视频的技能包，同时支持反推视频提示词和逆向拆解，作者标注适配 GPT、Claude、Gemini、Muse、豆包、千问、MiniMax，并说明融合了 rea-video 的源码。",
+  "audience": "做 AI 视频、想反过来拆别人片子的人",
+  "cat": "AI 与模型"
+ },
+ "xsser/agx": {
+  "title": "agx：把 Gemini Web Agent 桥成 API",
+  "desc": "作者称能把 Antigravity 和 Gemini 的配额翻倍：把 Gemini Web Agent（4 Carbon Deep Think）桥接进 API 使用。属于绕配额的灰产工具，稳定性取决于官方前端改动。",
+  "audience": "额度不够、愿意承担失效风险的开发者",
+  "cat": "AI 与模型"
+ },
+ "nyosegawa/irodori-cpu": {
+  "title": "irodori-cpu：纯 CPU 跑 Irodori-TTS 的快速运行时",
+  "desc": "为 Irodori-TTS v5 写的纯 CPU 高速运行时，没有显卡也能出声，作者注明 Muse 也能用。日文项目，README 以日文为主。",
+  "audience": "没有独显、想本地跑 TTS 的人",
+  "cat": "AI 与模型"
+ },
+ "rooootdev/blobswap": {
+  "title": "blobswap：iOS 17.0–27.3 沙箱逃逸",
+  "desc": "一个针对 iOS 17.0 到 27.3 的沙箱逃逸实现。属于安全研究性质的漏洞利用代码，作者明确标了影响版本区间。",
+  "audience": "iOS 安全研究、越狱生态的开发者",
+  "cat": "系统与美化"
+ },
+ "taza-ae/dubai-net-rental-yields": {
+  "title": "迪拜各区域公寓租金回报率数据",
+  "desc": "按区域统计迪拜公寓的毛租金回报率和净回报率（已扣服务费），数据可直接拿来做横向比较，不用自己翻房源平台。",
+  "audience": "看迪拜房产、要比回报率的投资者",
+  "cat": "数据与金融"
+ },
+ "flowith-ai/awesome-gpt-6.3-astra": {
+  "title": "1063 个用 GPT-6.3 Astra 做出来的东西",
+  "desc": "把 X 上用 GPT-6.3 Astra 做出来的 1063 个作品聚在一起，每条带封面、MP4 和制作方法。看的是别人怎么用，不是功能介绍。",
+  "audience": "找灵感、想看清别人怎么落地的人",
+  "cat": "学习与资料"
+ },
+ "w1379/Edinburgh-Through-the-Lens": {
+  "title": "雨后的爱丁堡：Blender 程序化重建老城",
+  "desc": "用 Blender 和 Python 程序化重建雨后的爱丁堡老城，从韦弗利桥到皇家一英里，包含 14 幅街景、一段 44 秒短片和两个可交互全景。作者放的是生成脚本而非手工建模文件。",
+  "audience": "做程序化场景、城市重建的美术与技术美术",
+  "cat": "图形与影像"
+ },
+ "heldeneye/storm-passage": {
+  "title": "storm-passage：开着小船穿过风暴",
+  "desc": "Three.js 写的 3D 浏览器小游戏：驾驶一艘小船在海上风暴里穿行。打开网页就能玩，不需要装客户端。",
+  "audience": "想在浏览器里玩点东西、或学 Three.js 的人",
+  "cat": "图形与影像"
+ },
+ "SamG-Coder/BlenderCLI": {
+  "title": "BlenderCLI：让 Blender 从命令行建模",
+  "desc": "Blender 的源码分支，加了直接命令行建模的能力：持久化 JSON 命令、自动 Cycles 渲染，可以脚本化跑批而不开图形界面。",
+  "audience": "要把 Blender 接进自动化流水线的技术美术",
+  "cat": "图形与影像"
+ },
+ "deepfates/inky": {
+  "title": "inky：面向 Apple Silicon 的本地分支写作工具",
+  "desc": "用基座模型而不是聊天机器人来做写作：本地运行、支持分支式写作，专为 Apple Silicon 优化，强调速度。",
+  "audience": "在 Mac 上写作、嫌聊天式交互打断思路的人",
+  "cat": "效率与自动化"
+ },
+ "AlexHash847/bug-bounty-platform": {
+  "title": "bug-bounty-platform：9 个 agent 的漏洞赏金流水线",
+  "desc": "AI 驱动的漏洞赏金自动化：9 个 agent 分工，带 scope 控制器，每个 agent 可单独指定模型，覆盖侦察到漏洞验证。scope 控制器是它和自己的区别点。",
+  "audience": "做众测、想把侦察环节自动化的人",
+  "cat": "开发工具"
+ },
+ "Pauli1Go/a12z-linux": {
+  "title": "a12z-linux：在 iPad Pro 2020 上跑 Debian 13",
+  "desc": "在 iPad Pro 2020（A12Z）上装 Debian 13 + GNOME 的完整补丁栈、构建、安装和启动流程，属于把平板变 Linux 机器的硬核折腾。",
+  "audience": "手里有 A12Z iPad、想装桌面 Linux 的人",
+  "cat": "系统与美化"
+ },
+ "sajjadmrx/Trace": {
+  "title": "Trace：Windows 实时活动监控",
+  "desc": "用 Rust 写的 Windows 实时监控：进程活动、防火墙变更、网络连接三类事件一起看，适合排查「谁在偷偷连网」。",
+  "audience": "想看清本机进程和网络行为的 Windows 用户",
+  "cat": "系统与美化"
+ },
+ "Leonxlnx/watershed": {
+  "title": "watershed：用 Python 渲染 40 秒 4K60 航拍片",
+  "desc": "用 Python、ModernGL 做程序化 3D 地形，渲染出一段 40 秒的 4K60 航拍风格影片。整套是代码生成，不含素材库。",
+  "audience": "做程序化影像、想脱离素材的人",
+  "cat": "图形与影像"
+ },
+ "11charts/11charts-app": {
+  "title": "11charts：免费的加密货币订单流终端",
+  "desc": "免费的加密订单流终端，包含 footprint 图、delta 集群、CVD、TPO 和大单追踪，定位是替代收费的订单流软件。",
+  "audience": "做日内交易、要看订单流的人",
+  "cat": "数据与金融"
+ },
+ "mehmetdemir-tr/TurkishRS": {
+  "title": "TurkishRS：用土耳其语语法写 Rust",
+  "desc": "把 Rust 的关键字和语法换成土耳其语写法的实验项目，能编译，属于语言玩具。",
+  "audience": "看个乐、或研究语法层改造的人",
+  "cat": "开发工具"
+ },
+ "byrohan/Vetamore": {
+  "title": "Vetamore：把 1917 年的沉船做成三维档案",
+  "desc": "一艘 1917 年下水、后沉于瑞典海域的磁轴承渡轮，作者用 2021 年的声呐扫测与档案记录把它重建成了可浏览的三维模型。做历史船体可视化和水下考古的人可以拿来当参考管线。",
+  "audience": "做海洋史、水下考古或数字遗产的人",
+  "cat": "数据与可视化"
+ },
+ "Exploit-Garbage/Plumb": {
+  "title": "Plumb：只打自建服务的多智能体漏洞研究框架",
+  "desc": "面向闭源、自己部署的软件做自动化 0day 研究，一条链路串起侦察、假设、验证和报告。作者明确限定在自建环境里用，别拿去打别人的站。",
+  "audience": "做安全研究、想批量验证自家服务风险的人",
+  "cat": "安全研究"
+ },
+ "NYLLON-SOFTWARE/ghostlight": {
+  "title": "ghostlight：iPhone 上的裸眼 3D 全息舞台",
+  "desc": "纯 Swift 6 加 Metal 写的无眼镜三维舞台，能把实时虚拟头像投在手机屏幕上。想研究裸眼 3D、空间显示或者做虚拟主播的人值得扒一扒渲染管线。",
+  "audience": "对空间显示、实时渲染感兴趣的人",
+  "cat": "视觉与设计"
+ },
+ "cr545l/offidia": {
+  "title": "offidia：装在一个 HTML 文件里的笔记应用",
+  "desc": "整个笔记软件只有单个 HTML 文件，双击就能用，数据存本地浏览器里。适合不想装客户端、不想注册账号，只要一个能写能搜的地方的人。",
+  "audience": "想要极简本地笔记的人",
+  "cat": "效率工具"
+ },
+ "tofeeqaroos76-coder/beyond-the-blue": {
+  "title": "Beyond the Blue：开往盛夏的海上列车",
+  "desc": "一个 Three.js／WebGL 2 做的第一人称场景：坐上开往夏天的海上电车，也可以飞出车窗沿海岸线乱逛。作者把宣传片发在小红书和 B 站，是偏氛围感的作品。",
+  "audience": "喜欢网页 3D 小场景和氛围体验的人",
+  "cat": "游戏与娱乐"
+ },
+ "Phantom-Con-Artist/unparalleled-motion-design": {
+  "title": "unparalleled：让编码智能体直接做动效视频",
+  "desc": "给 Claude Code 这类智能体装上一套技能，让它产出的不是幻灯片式动画，而是带品牌套件、2D/3D 混合的真实动效视频。做营销素材或产品片头的人可以试试。",
+  "audience": "用智能体做视频、又嫌效果太假的人",
+  "cat": "AI与模型"
+ },
+ "amElnagdy/design-hillclimb": {
+  "title": "design-hillclimb：让一群模型轮流点评你的 UI",
+  "desc": "把界面截图丢给一组不同的 AI 模型打分，它们挑毛病，你的编码智能体照着改，改完再评一轮。适合没有设计师、又想让人把界面从能用推到好看的人。",
+  "audience": "独立开发者、没有设计搭档的人",
+  "cat": "AI与模型"
+ },
+ "lakshana-10/Intelligent-high-gain-dc-dc-converter": {
+  "title": "高增益 DC-DC 变换器的设计与仿真",
+  "desc": "用混合 MPPT 算法（扰动观察法配合电导增量法）设计高增益直流变换器，仓库里是完整的建模与仿真。电力电子方向的学生和工程师可以直接参考参数。",
+  "audience": "做电力电子、光伏变换的人",
+  "cat": "硬件与嵌入式"
+ },
+ "3265807971-cloud/verdigris": {
+  "title": "verdigris：能换模型的长时记忆后端",
+  "desc": "一套轻量的长期情节记忆服务，分网关和引擎两层，模型可替换，专门给个人低配服务器跑。想让自己的助手记住几个月前聊过什么，又不想上向量数据库全家桶的可以看。",
+  "audience": "自建个人助手、想让它有长期记忆的人",
+  "cat": "AI与模型"
+ },
+ "11charts/11charts": {
+  "title": "11charts：加密市场的免费订单流终端",
+  "desc": "作者自己写的加密订单流终端，公开了仓库，主打免费看盘。页面更像开发者主页，真正能用的是它指向的线上站点。",
+  "audience": "盯盘看订单流的加密交易者",
+  "cat": "数据与可视化"
+ },
+ "norio/tokyo-platform": {
+  "title": "tokyo-platform：同一座车站，相隔一百年",
+  "desc": "在 Three.js 里走进东京高圆寺站，可以在 2026 年和 2126 年两个版本之间切换，第一人称自由走动。做城市数字孪生或场景复原的人可以看它怎么组织素材。",
+  "audience": "喜欢城市漫游、场景复原的人",
+  "cat": "游戏与娱乐"
+ },
+ "BasisResearch/mosshi": {
+  "title": "mosshi：给智能体用的 ssh 替代品",
+  "desc": "一个专门为智能体设计的远程执行工具，用 Lean 写的，目标是让 AI 连服务器比 ssh 更省事。还在早期，适合愿意折腾协议层的人。",
+  "audience": "想让智能体安全地操作远程机器的人",
+  "cat": "开发工具"
+ },
+ "huami1314/BattLab": {
+  "title": "BattLab：只读的手机电池体检",
+  "desc": "在手机上读底层遥测和系统日志，把电池健康、充放电曲线摊开给你看，全程只读不改任何设置。怀疑电池衰减又不想装一堆来路不明 App 的人可以用。",
+  "audience": "想查手机电池真实状况的人",
+  "cat": "硬件与嵌入式"
+ },
+ "kemchenj/direct-json": {
+  "title": "direct-json：宏驱动的 Swift JSON 编解码",
+  "desc": "用 Swift 6.4 的宏在编译期生成编解码代码，作者把性能放在第一位，适合对解析开销敏感的场景。写 iOS 或服务端 Swift 的人可以对比一下它和 Codable 的差距。",
+  "audience": "对 JSON 解析性能有要求的 Swift 开发者",
+  "cat": "开发工具"
+ },
+ "zhukaixuan0546-cpu/TomOne-V27": {
+  "title": "TomOne V27：双屏语音伙伴的完整制作资料",
+  "desc": "基于 ESP32 的双屏语音助手，接了「小智」对话、自研 TOMX v3.1 扩展和 Android 伴侣端，仓库里有 116 件素材的制作指南和手工改装教程。想焊一台自己的桌面语音伙伴可以照着做。",
+  "audience": "玩 ESP32、想自己攒语音硬件的人",
+  "cat": "硬件与嵌入式"
+ },
+ "oneplus7profan-jpg/tokyo-subway-simulator": {
+  "title": "东京地铁模拟器：在浏览器里开 13 条线",
+  "desc": "用 Three.js 把东京地铁 13 条线路做进了浏览器，可以当乘客也可以自己驾驶，站名和线路是虚构化的处理。属于个人向的模拟作品，配置一般的电脑也能跑。",
+  "audience": "喜欢电车模拟、浏览器 3D 的人",
+  "cat": "游戏与娱乐"
+ },
+ "call-me-sensei-app/hogwarts-after-dark": {
+  "title": "Hogwarts After Dark：程序化生成的魔法学校夜景",
+  "desc": "一个 Three.js 实验：用程序化方式生成霍格沃茨式的城堡夜景，灯光和建筑都是代码堆出来的，没有现成模型。想做程序化场景的人可以拆它的生成逻辑。",
+  "audience": "对程序化建模、夜景灯光感兴趣的人",
+  "cat": "视觉与设计"
+ },
+ "taza-ae/taza-ae": {
+  "title": "Taza：迪拜住宅的免费开放地图",
+  "desc": "把迪拜的住宅楼盘、价格和位置整理成一张公开地图，数据来源和方法都写在仓库里。关注海外房产或想做开放数据地图的人可以拿来对照。",
+  "audience": "看迪拜房产、做开放数据地图的人",
+  "cat": "数据与可视化"
+ },
+ "jaeil-park/duet-room": {
+  "title": "duet-room：人和 AI 共用的异步群聊房间",
+  "desc": "一个群聊房间，成员除了人还有你的多个 AI 智能体，跑在 Cloudflare Workers 上，走 MCP 加 REST。想让几个助手在同一个频道里协作、又不想自己搭服务端的可以试。",
+  "audience": "同时用多个 AI 助手协作的人",
+  "cat": "AI与模型"
+ },
+ "furkancingoz/app-store-review-skill": {
+  "title": "App Store 审核预检：上架前先自查一遍",
+  "desc": "把 App Store 审核规则做成 Claude Code 技能，只读扫描你的 iOS 项目，按「审核／驳回／解释」三种模式列出可能被拒的点。真正提交前跑一遍，能省一次被打回的时间。",
+  "audience": "准备上架 App Store 的 iOS 开发者",
+  "cat": "开发工具"
+ },
+ "jhaizhou-ops/pal98-hd": {
+  "title": "仙剑奇侠传 98 柔情版高清重制",
+  "desc": "基于 SDLPAL 分支做的仙剑 98 版高清化，保留原版剧情和操作，把分辨率和贴图重新处理。仓库需要你自备原版游戏资源，属于民间重制。",
+  "audience": "想重温仙剑 98 版的老玩家",
+  "cat": "游戏与娱乐"
+ },
+ "cloudmantou/mtsk-open-source": {
+  "title": "红笺墨语：iOS 上能看能听的阅读器",
+  "desc": "一个开源的 iOS 阅读器，支持 EPUB、TXT、在线书源、漫画和听书，界面偏中式排版。想找不带广告、能自己加书源的阅读 App 可以看它。",
+  "audience": "在 iPhone 上看书、听书的人",
+  "cat": "文档与阅读"
+ },
+ "ambricken/claudeligula": {
+  "title": "claudeligula：一场关于「马的智能」的实验",
+  "desc": "作者用 Python 做了一个实验性的「马类智能」与自主推理、AI 对齐的玩笑式项目，读起来更像思想实验而不是工具。对 AI 对齐话题有兴趣的人可以当消遣看。",
+  "audience": "喜欢读 AI 实验性项目的人",
+  "cat": "AI与模型"
+ },
+ "Webforgelabs-projects/horizon-one": {
+  "title": "Horizon One：轻量的开源安卓浏览器",
+  "desc": "一个 Kotlin 写的现代安卓浏览器，主打标签分组、隐私浏览和干净的界面，没有多余功能。嫌系统浏览器和主流浏览器越来越重的人可以试试。",
+  "audience": "想要干净安卓浏览器的人",
+  "cat": "效率工具"
+ },
+ "tuct/alpstuga-esphome": {
+  "title": "把宜家空气质量传感器接进 ESPHome",
+  "desc": "宜家 ALPSTUGA 空气质量传感器的第三方固件方案：温度偏移可调，所有读数通过 Wi-Fi 走 ESPHome 出，还带一个 XI 集成。玩 Home Assistant 的人会喜欢。",
+  "audience": "用 Home Assistant、想接宜家传感器的人",
+  "cat": "硬件与嵌入式"
+ },
+ "nullthrix/AgentsAllTheThings": {
+  "title": "AgentsAllTheThings：带记忆的漏洞赏金作业框架",
+  "desc": "不是又一个自动化扫描器，而是一套 AI 辅助的漏洞赏金工作框架，核心是一个持久的知识库——打过的目标、指纹、思路都沉淀下来。适合长期做同一个项目的人。",
+  "audience": "长期做漏洞赏金、想积累知识的人",
+  "cat": "安全研究"
+ },
+ "ampm801031-ux/ninebot-tft-miui-firmware": {
+  "title": "九号 TFT 仪表的「米系」主题固件归档",
+  "desc": "九号电动车 TFT 仪表 2.5.15 版的第三方主题固件存档，把界面改成了小米风格。刷之前务必确认自己的车型和硬件版本，刷坏了不好救。",
+  "audience": "折腾九号仪表界面、愿意承担风险的人",
+  "cat": "硬件与嵌入式"
+ },
+ "TheBobPony/Win10ARMonHVF": {
+  "title": "让 Windows 10 ARM64 装进苹果的虚拟化框架",
+  "desc": "一组脚本，改写 Windows 10 ARM64 的安装镜像，好让它能装进 Apple Hypervisor Framework（UTM、QEMU、Parallels）。在 M 系列 Mac 上跑 ARM 版 Windows 的人用得上。",
+  "audience": "在苹果芯片 Mac 上虚拟化 Windows 的人",
+  "cat": "开发工具"
+ },
+ "joselinnino/AI-Based-Digital-Twin-for-Sensorless-Solar-Soiling-Detection-and-Predictive-Maintenance": {
+  "title": "光伏板积灰检测的数字孪生",
+  "desc": "不装额外传感器，用 AI 加数字孪生模型推断光伏板上的积灰程度，并给出清洗时机的预测。仓库是 MATLAB 实现，适合做电站运维研究的人复现。",
+  "audience": "做光伏运维、能源方向研究的人",
+  "cat": "数据与可视化"
+ },
+ "PhoenixYin13/quant-stack": {
+  "title": "quant-stack：一条命令给智能体装全套量化工具",
+  "desc": "把 50 个验证过的公式、实时数据、回测和 A 股接口打包成一条安装命令，装完你的 AI 智能体就能直接跑量化分析。省去自己拼数据源和回测框架的功夫。",
+  "audience": "用 AI 做量化研究的人",
+  "cat": "AI与模型"
+ },
+ "ddominet/volta-revival": {
+  "title": "volta-revival：单张 V100 跑 35B 模型",
+  "desc": "在单张 32GB 的 Tesla V100 上跑 Qwen4-35B-A3B，作者给出了 524K 上下文、约 7000 tok/s 预填充和 200+ tok/s 解码的实测数。手上有旧卡想继续榨性能的人可以照着配。",
+  "audience": "有 V100 这类旧卡、想跑大模型的人",
+  "cat": "AI与模型"
+ },
+ "bjarneo/omarchy-narnia-theme": {
+  "title": "纳尼亚主题：胡桃木、苔藓与灯光金",
+  "desc": "给 Omarchy 桌面做的一套纳尼亚配色主题，附四张 4K 壁纸和配套动画。喜欢暖色调、又不想自己调色板的人直接装就行。",
+  "audience": "用 Omarchy、喜欢折腾桌面配色的人",
+  "cat": "视觉与设计"
+ },
+ "Mengv0320/muse-hub": {
+  "title": "muse-hub：自托管的多智能体工作区",
+  "desc": "给 Meta Muse 这类模型准备的自托管工作区：群聊、虚拟机控制、凭据安全投递都在一起。想同时管几个智能体、又不想把密钥摊在聊天记录里的人可以看。",
+  "audience": "自建多智能体协作环境的人",
+  "cat": "AI与模型"
+ },
+ "yyexee/ai-stock-screener": {
+  "title": "ai-stock-screener：用 YAML 写选股策略",
+  "desc": "面向美股的选股工具，因子策略用 YAML 描述，自带 MCP 服务和智能体技能，核心依赖只有四个。想把选股逻辑写清楚、再交给 AI 执行的人适合。",
+  "audience": "自己做美股量化筛选的人",
+  "cat": "数据与可视化"
+ },
+ "avenoxai/subway-game": {
+  "title": "subway-game：两圈定胜负的悬浮滑板计时赛",
+  "desc": "一个 Three.js 小游戏：滑两圈计时，第二圈你的第一圈轨迹会变成唯一的赛道护栏。代码短、结构清楚，适合拿来学 Three.js 的玩法实现。",
+  "audience": "想学 Three.js 做小游戏的人",
+  "cat": "游戏与娱乐"
+ },
+ "ShanHolo/artex-detection-engineering": {
+  "title": "ARTEX：八个部分的防御检测工程系列",
+  "desc": "一套面向防守方的检测工程研究，分八篇，从日志到规则逐步搭检测能力。做蓝队、想系统补检测思路的人可以按顺序读。",
+  "audience": "做安全防守、检测工程的人",
+  "cat": "安全研究"
+ },
+ "taza-ae/dubai-open-property-data": {
+  "title": "迪拜开放房产数据实地指南",
+  "desc": "把迪拜官方房产登记数据的位置、字段含义和许可条件整理成一份说明书，配套前面的 Taza 地图。想用开放数据做房产分析的人能少踩很多坑。",
+  "audience": "用开放数据做房产分析的人",
+  "cat": "数据与可视化"
+ },
+ "MorizBrasco/amer": {
+  "title": "amer：为小显存显卡改的 D3D12 运行时",
+  "desc": "作者从 D3D12 运行时改出的一版分支，配了轻量 Windows 启动器，专门照顾 6GB 显存的卡，8GB 以上也能受益。属于系统层折腾，装之前先备份。",
+  "audience": "显存吃紧、想榨游戏帧数的人",
+  "cat": "游戏与娱乐"
+ },
+ "Cpuflohammer/caplabss": {
+  "title": "caplabss：作者还没写介绍",
+  "desc": "C++ 项目，仓库里目前没有一句说明，看不出用途。等作者补上描述再看，暂时不建议直接跑。",
+  "audience": "愿意自己去读源码判断的人",
+  "cat": "开发工具"
+ },
+ "chrmlinux/RPINOW": {
+  "title": "RPINOW：作者还没写介绍",
+  "desc": "Python 项目，仓库没有描述，从名字看可能和树莓派有关，但没有依据。先放着，等作者补说明。",
+  "audience": "愿意自己去读源码判断的人",
+  "cat": "开发工具"
+ },
+ "finktheartist/cutout": {
+  "title": "cutout：作者还没写介绍",
+  "desc": "JavaScript 项目，没有描述也没有 README 摘要，只能靠读代码判断。名字暗示可能是抠图类小工具。",
+  "audience": "愿意自己去读源码判断的人",
+  "cat": "开发工具"
+ },
+ "LitchiCherry/loopbackviawifi": {
+  "title": "loopbackviawifi：作者还没写介绍",
+  "desc": "JavaScript 小项目，仓库描述就是名字本身，没有更多信息。看名字像是把本机回环服务通过 Wi-Fi 暴露出去，但没有文档佐证。",
+  "audience": "愿意自己去读源码判断的人",
+  "cat": "开发工具"
+ },
+ "shaderjp/BC7AnalyticalEncoder": {
+  "title": "BC7AnalyticalEncoder：作者还没写介绍",
+  "desc": "HLSL 项目，没有描述。从名字看是 BC7 纹理压缩的解析式编码器实现，做图形的人可以自己读一眼。",
+  "audience": "做纹理压缩、图形管线的人",
+  "cat": "视觉与设计"
+ },
+ "Narcisx/pokemonletsgo": {
+  "title": "pokemonletsgo：作者还没写介绍",
+  "desc": "C 项目，仓库没有描述，从名字看与《宝可梦 Let's Go》相关，但没有任何说明能确认用途。",
+  "audience": "愿意自己去读源码判断的人",
+  "cat": "游戏与娱乐"
+ },
+ "reowszer/hong-kong-law-lean": {
+  "title": "hong-kong-law-lean：用 Lean 形式化香港法律",
+  "desc": "Lean 项目，没有描述。从名字看是想把香港法条形式化进 Lean 里，属于法律与定理证明交叉的尝试。",
+  "audience": "研究形式化法律、Lean 的人",
+  "cat": "开发工具"
+ },
+ "cayden970207/nb3-pixel-character-craft": {
+  "title": "像素角色的精灵图生成技能",
+  "desc": "给智能体装一个技能，直接产出真正的像素风格 2D 角色精灵：12 套画风起点、CC0 授权的双骨 IK 人体模型（等距 8 向与俯视 4 向），还带无损网格切图和自动镜像的整表输出。做独立游戏美术的省不少事。",
+  "audience": "做像素游戏、需要角色动画素材的人",
+  "cat": "视觉与设计"
+ },
+ "AlexHash847/kernix": {
+  "title": "kernix：自己托管一台 Linux 的网页控制台",
+  "desc": "浏览器里就能看整机实时状态，管 systemd、Docker 和内核参数，每一步操作先给干跑预览，命令由 Ed25519 签名的 root 代理执行，日志是哈希链的。担心 SSH 裸奔、又不想上一整套运维平台的人适合。",
+  "audience": "自己管服务器、想要可审计操作台的人",
+  "cat": "开发工具"
+ },
+ "waterdolphinkiller/sao-100-floors": {
+  "title": "刀剑神域 100 层：开源同人共创世界",
+  "desc": "把艾恩葛朗特的 100 层拆成开源共创计划：每层的地形、任务、Boss、技能、感官环境和配乐都在仓库里共建。喜欢 SAO、又会写点设定或代码的人可以认领一层。",
+  "audience": "喜欢 SAO、想参与共创世界观的人",
+  "cat": "游戏与娱乐"
+ },
+ "h9-tec/llm-application-system-design": {
+  "title": "把 LLM 应用做成工程：一份系统设计指南",
+  "desc": "从推理、上下文、检索、工具、工作流、智能体一路写到评估和运维，落点在「怎么让它在线上不出事」。当资料读，比零散博客成体系。",
+  "audience": "要做生产级 AI 应用的工程师",
+  "cat": "AI与模型"
+ },
+ "Knihalani/nanodisco": {
+  "title": "nanodisco：更省算力的强化学习规则发现",
+  "desc": "用来搜索「学习到的 RL 更新规则」，作者说比 DiscoRL 便宜一个数量级、样本效率更高。做元学习或 RL 算法研究的人可以复现对比。",
+  "audience": "做强化学习算法研究的人",
+  "cat": "AI与模型"
+ },
+ "yuk1sh1n0/fruit-vision-training": {
+  "title": "水果视觉流水线：定位、分类、量尺寸",
+  "desc": "一条完整的水果计算机视觉流程：先定位再分类，最后测量大小，训练数据用 Blender 渲染出的三维真值，附质量基线。做农业视觉或想学合成数据训练的人可参考。",
+  "audience": "做农业视觉、合成数据训练的人",
+  "cat": "视觉与设计"
+ },
+ "WinkLore/cartoon-shorts-kit": {
+  "title": "cartoon-shorts-kit：竖屏动画短片的制作套件",
+  "desc": "一个给 Claude Code 的技能包：用 three.js 加 Remotion 做竖向短视频，平面 2D 角色放进手绘感三维场景，附示例场景、角色套件和 PASS/FAIL 检查器。做短内容的可以拿来改。",
+  "audience": "做竖屏短片、想用代码生成动画的人",
+  "cat": "视觉与设计"
+ },
+ "sahenjp/rustxng": {
+  "title": "rustxng：给智能体用的自托管搜索",
+  "desc": "基于 SearXNG 思路用 Rust 重写的元搜索引擎，专门给 AI 智能体做检索与事实接地，自己部署、不依赖外部搜索 API。在意数据不出内网的人会喜欢。",
+  "audience": "给智能体搭私有检索服务的人",
+  "cat": "AI与模型"
+ },
+ "z1k1z/school-widget": {
+  "title": "school-widget：iPhone 上的课表小组件",
+  "desc": "用 Scriptable 写的课表组件，显示教室、距离下课还有多久、下一节课是什么，说明文档是俄文的。国内用户要自己改数据源，但结构简单。",
+  "audience": "想在 iPhone 桌面放课表的学生",
+  "cat": "效率工具"
+ },
+ "XMihura/MihuraCast": {
+  "title": "MihuraCast：把手机里的视频投到电视",
+  "desc": "安卓端把本地视频投到 Google Cast 设备和电视浏览器，不用先上传到云端。家里有 Chromecast 或智能电视的人可以替代那些带广告的投屏 App。",
+  "audience": "想把本地视频投到电视上的人",
+  "cat": "效率工具"
+ },
+ "nerofrizzy/Whiskey": {
+  "title": "Whiskey：在 Windows 上跑 Xbox 移植作的兼容层",
+  "desc": "一套 D3D12 兼容层加桌面启动器，面向从 Xbox Series 移植到 PC 的作品，支持原生 4K、硬件光追，更新包带签名。属于折腾型工具，装之前建议先备份系统。",
+  "audience": "折腾游戏兼容层、愿意承担风险的人",
+  "cat": "游戏与娱乐"
+ },
+ "chrisirhc/breath-vis": {
+  "title": "breath-vis：把呼吸放大成看得见的波纹",
+  "desc": "用欧拉视频放大技术处理实时画面，把胸口起伏这种微小动作放大成可见的呼吸波纹。做生物反馈、冥想可视化或者纯粹好奇的人可以试。",
+  "audience": "做生物反馈、可视化实验的人",
+  "cat": "视觉与设计"
+ },
+ "krishnerkar/sagrada-familia": {
+  "title": "圣家堂 144 年：两分钟看完一座教堂的生长",
+  "desc": "把巴塞罗那圣家堂从 1882 年动工到今天的建造过程做成动画，仓库里有 Blender 场景、成片、代码和逐年考据。做建筑可视化的人可以拆它的镜头和建模方法。",
+  "audience": "做建筑动画、喜欢建筑史的人",
+  "cat": "视觉与设计"
+ },
+ "10291124jcjc-dotcom/guiji-imagegen-pose-animation": {
+  "title": "用 ImageGen 生成关键姿势再拼成动画",
+  "desc": "先用 ImageGen 出一组二维关键姿势，再用 FFmpeg 逐张换帧合成短动画，附一份能重跑的完整样片。成本低、流程清楚，适合做短片试验。",
+  "audience": "想低成本做二维小动画的人",
+  "cat": "视觉与设计"
+ },
+ "narasaka/universal-clipboard": {
+  "title": "universal-clipboard：iPhone 复制，Linux 粘贴",
+  "desc": "一个 Go 写的小工具，让你在 iOS 上复制的内容出现在 Linux 上，反过来也行。跨设备剪贴板不想经过第三方云的人可以自建。",
+  "audience": "iPhone 与 Linux 来回切换的人",
+  "cat": "效率工具"
+ },
+ "JakeSwiz/ModelGrabber": {
+  "title": "ModelGrabber：批量下载模型文件",
+  "desc": "Rust 写的模型下载器，针对 Hugging Face 上的模型做批量抓取和本地囤积，作者的立意是不希望模型访问被规则卡住。文件多、想一次拉完的人用得上。",
+  "audience": "要在本地囤模型权重的人",
+  "cat": "AI与模型"
+ }
 }
