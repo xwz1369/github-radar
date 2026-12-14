@@ -1,10 +1,14 @@
-"""上架前自检：有没有没写中文卡就混进榜的条目。
+"""上架前自检：卡片的覆盖率与质量。
 
-规矩只有一条——没写卡的条目不该出现在页面上。
-所以这里把「榜单数据里有、cards.json 里没有」的逐个列出来，有就退出码 1。
+2026-12-14 起规则变了：没写卡的条目可以上架（用自动摘要兜底、页面标「自动」），
+所以这里不再把「无卡条目」当错误。现在它回答三个问题：
+
+1. 有卡的条目，字段是否齐全（title/desc/audience/cat）——不全的是硬错误，退出码 1；
+2. 榜单里精选与自动的比例——用来判断还欠多少人工卡；
+3. 自动摘要条目的标题是否为空或退化（等于仓库名）——这类优先补卡。
 
 用法：
-    python3 check_cards.py            # 只检查当前 data/repos.json
+    python3 check_cards.py            # 检查当前 data/repos.json
     python3 check_cards.py --rebuild  # 连 data/useful.json 一起查
 """
 import json
@@ -26,33 +30,46 @@ def load(name, default):
 def main():
     cards = load("cards.json", {})
     hidden = set(cards.get("_hidden", []))
-    bad = []
+    broken = []     # 有卡但字段残缺：必须修
+    auto = []       # 走自动摘要：可以接受，但记下还欠卡
 
     repos = load("repos.json", {})
     for it in repos.get("items", []):
         if it["id"] in hidden:
             continue
         card = cards.get(it["id"])
-        if not card or not card.get("title") or not card.get("desc"):
-            bad.append(("今日榜", it["id"], (it.get("desc_en") or "")[:60]))
+        if card:
+            missing = [k for k in ("title", "desc", "audience", "cat") if not (card.get(k) or "").strip()]
+            if missing:
+                broken.append(("今日榜", it["id"], "缺 " + "/".join(missing)))
+        else:
+            auto.append(("今日榜", it["id"], (it.get("title_zh") or "")[:50]))
+
     listed = len(repos.get("items", []))
 
     if "--rebuild" in sys.argv:
         useful = load("useful.json", {})
         for it in useful.get("items", []):
             if not it.get("title") or not it.get("desc"):
-                bad.append(("好用榜", it["id"], (it.get("desc") or "")[:60]))
+                broken.append(("好用榜", it["id"], "缺 title/desc"))
         listed += len(useful.get("items", []))
 
-    if not bad:
-        print(f"通过：{listed} 条都有中文卡，隐藏 {len(hidden)} 条")
-        return 0
+    curated = listed - len(auto) - len(broken)
 
-    print(f"有 {len(bad)} 条没写卡却进了榜：")
-    for where, rid, desc in bad:
-        print(f"  [{where}] {rid} — {desc}")
-    print("\n补进 data/cards.json 后重新构建；没补的会被 build 拦在 data/pending.md 里不上架。")
-    return 1
+    if broken:
+        print(f"有 {len(broken)} 条卡片字段残缺，先补全：")
+        for where, rid, why in broken:
+            print(f"  [{where}] {rid} — {why}")
+        return 1
+
+    print(f"通过：{listed} 条在榜，精选 {curated} 条，自动摘要 {len(auto)} 条，隐藏 {len(hidden)} 条")
+    if auto:
+        print(f"还欠 {len(auto)} 张人工卡（按号补进 data/cards.json 即变精选）：")
+        for where, rid, title in auto[:10]:
+            print(f"  [{where}] {rid} — {title}")
+        if len(auto) > 10:
+            print(f"  …… 其余 {len(auto) - 10} 条见 data/pending.md")
+    return 0
 
 
 if __name__ == "__main__":

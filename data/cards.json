@@ -530,5 +530,125 @@
   "desc": "Rust 写的模型下载器，针对 Hugging Face 上的模型做批量抓取和本地囤积，作者的立意是不希望模型访问被规则卡住。文件多、想一次拉完的人用得上。",
   "audience": "要在本地囤模型权重的人",
   "cat": "AI与模型"
+ },
+ "tiann/iDroid": {
+  "title": "iDroid：在 Android 上直接开 iOS 应用",
+  "desc": "KernelSU 作者 tiann 放出的虚拟化方案：不用 Mac、不用真机，在安卓里直接打开 iOS 应用。仓库刚建，公开描述只有一句，具体能力边界以 README 为准。",
+  "audience": "手里只有安卓机、想跑 iOS 应用或做兼容测试的人",
+  "cat": "系统与美化"
+ },
+ "51bodila/all-uncensored-ai": {
+  "title": "all-uncensored-ai：一条命令在本机装好不设限的大模型",
+  "desc": "先探测你的电脑或手机能跑多大的模型，挑一个评分最高的「无删减」版本装进 Ollama 并调好参数，全程一条命令。离线、免费、数据不出本机。",
+  "audience": "想在本机跑不带内容过滤的模型、又不想折腾环境的人",
+  "cat": "AI 与模型"
+ },
+ "RitOnchain/awesome-claude-trading": {
+  "title": "awesome-claude-trading：让 Claude 参与交易的资源清单",
+  "desc": "把 Claude 相关的交易工具、提示词和策略仓库攒成一份索引。它不是代码库，适合先扫一遍看清有哪些路子，再决定往哪深挖。",
+  "audience": "想让大模型参与交易策略、但不知道从哪下手的人",
+  "cat": "AI 与模型"
+ },
+ "51bodila/quant-trading-math": {
+  "title": "quant-trading-math：量化交易背后的数学，50 个公式 148 个函数",
+  "desc": "把量化拆成 10 个难度层级、50 条公式、148 个能直接调用的 Python 函数，附常见面试题。不是黑箱策略库，每条推导都能一行行读懂。",
+  "audience": "想搞懂量化模型为什么这么算、或准备面试的人",
+  "cat": "数据与金融"
+ },
+ "anshpay/simbox": {
+  "title": "simbox：在 Linux 上跑苹果生态模拟器，不用买 Mac",
+  "desc": "零虚拟机的 iOS/iPadOS/watchOS/tvOS 27.2 模拟器，速度接近原生；macOS 走 KVM，316 毫秒唤醒。给 Linux 上的 SwiftUI / XCTest 开发用。",
+  "audience": "用 Linux 但要做苹果平台开发或测试的人",
+  "cat": "系统与美化"
+ },
+ "Misakago/langcore-live2d-studio": {
+  "title": "langcore-live2d-studio：零 SDK 的网页版 Live2D 工作室",
+  "desc": "纯 WebGL2 实现：47 段骨骼、物理模拟、本地 ARKit 52 点面部追踪（画面不出设备），五语言界面，桌面和手机都能开，另附 Agent Skill。",
+  "audience": "做虚拟主播或角色动画、不想装 Unity 也不想买商用 SDK 的人",
+  "cat": "视觉与设计"
+ },
+ "RitOnchain/awesome-free-ai-apis": {
+  "title": "awesome-free-ai-apis：89 家免费 AI 接口的清单",
+  "desc": "收录 89 个验证过能用的免费 AI 接口、458 个免费模型，标注每月免费额度（最高 20 万次请求）。是索引，点进去自己申请 key。",
+  "audience": "想白嫖 API 做小工具、又懒得一家家试的人",
+  "cat": "AI 与模型"
+ },
+ "ACE-Music/ACE-Music-V1-Flash": {
+  "title": "ACE-Music-V1-Flash：在自己电脑上把文字变成整首歌",
+  "desc": "循环的 2B 语言模型加 DiT 和音频解码器，输入歌词或描述直接出完整歌曲，边生成边播放，出音速度比播放还快。提供 MLX、PyTorch/vLLM、C++ 三种后端。",
+  "audience": "想本地跑音乐生成、手上有显卡或 Apple 芯片的人",
+  "cat": "AI 与模型"
+ },
+ "anomalyco/tear": {
+  "title": "tear：用确定性模拟验证代码行为",
+  "desc": "基于模型的测试：把系统应有的行为写成确定性模拟，再拿真实实现去对，对不上的地方就是 bug。适合并发、协议、状态机这类难写单测的场景。",
+  "audience": "写并发或协议代码、单测覆盖不到边界的人",
+  "cat": "开发工具"
+ },
+ "facebookresearch/universal-brain": {
+  "title": "universal-brain：一个模型吃五种脑成像数据",
+  "desc": "Meta 研究院放出的脑活动基础模型，同一个模型处理 EEG、MEG、iEEG、fMRI、fNIRS 五种信号，省掉为每种设备单独训一套。仓库带 Notebook 示例。",
+  "audience": "做脑机接口或神经影像分析的研究者",
+  "cat": "AI 与模型"
+ },
+ "petergpt/cpp-3d-styles": {
+  "title": "cpp-3d-styles：630 种 3D 动画风格的 C++ 参考实现",
+  "desc": "630 种动画风格加 15 段短片，全部拆成可读的 C++ 代码：看中一个镜头，就能看清它怎么写的，再改成自己的场景。是范例集，不是引擎。",
+  "audience": "写图形或动画、想找现成写法抄作业的人",
+  "cat": "图形与影像"
+ },
+ "warpdotdev/open-factory-spec": {
+  "title": "open-factory-spec：把「软件工厂」写成开放规范",
+  "desc": "Warp 提出的声明式规范：用配置文件描述从需求到代码的流水线，让多个 AI 代理按同一套规范干活。仓库是规范加示例，不是开箱即用的产品。",
+  "audience": "想让多个 AI 代理按固定流程协作交付的团队",
+  "cat": "AI 与模型"
+ },
+ "erkamyaman/sleepytoken": {
+  "title": "sleepytoken：睡觉时把没用完的 AI 额度花掉",
+  "desc": "读你笔记里的想法，在你睡觉时用 Claude Code / Codex 的剩余额度把它们做成项目原型。额度月底清零是浪费，它负责别浪费。",
+  "audience": "订阅了编程代理、额度经常用不完的人",
+  "cat": "效率与自动化"
+ },
+ "maobao-ai/banana3-25d-parallax": {
+  "title": "banana3-25d-parallax：一张平图变成 60fps 的 2.5D 视差视频",
+  "desc": "用 Nano Banana 3 把单张图拆成 RGBA 图层，自动补全被遮住的部分，再拉出真实纵深做运镜。不做 AI 变形，所以画面不会糊，输出能直接剪进视频。",
+  "audience": "做短视频或演示、想把静态图做出镜头感的人",
+  "cat": "图形与影像"
+ },
+ "51bodila/awesome-chatgpt-trading": {
+  "title": "awesome-chatgpt-trading：从零学量化，或直接让 AI 代理去交易",
+  "desc": "一个仓库两条路：想学就从零讲起；想上手就组一队 AI 交易代理（Vibe-Trading、TradingAgents、OpenAI Agents SDK），带回测和「多空辩论」委员会。",
+  "audience": "对 AI 量化有兴趣、想先跑通再谈赚钱的人",
+  "cat": "数据与金融"
+ },
+ "ShintoKosei/Opusetta": {
+  "title": "Opusetta：给安卓装一个「地区与环境」伪装模块",
+  "desc": "LSPosed（API 102）模块，改设备的地区和环境标识，让 App 判断你在别的国家。Kotlin + Jetpack Compose 写的，走 libxposed。",
+  "audience": "装了 LSPosed、需要改设备地区判断的玩机用户",
+  "cat": "系统与美化"
+ },
+ "erick-hj010/vpngate-auto-sub": {
+  "title": "vpngate-auto-sub：把 VPN Gate 节点做成不断线的订阅",
+  "desc": "定时抓 VPN Gate 的公开节点，按 IP 质量排位、自动换班，输出 Mihomo 能直接吃的订阅链接。节点掉了自动切，不用手动维护。",
+  "audience": "用 Mihomo/Clash 系客户端、想免费用公共节点的人",
+  "cat": "效率与自动化"
+ },
+ "bunnymarcus/nano-banana-3-api": {
+  "title": "nano-banana-3-api：Nano Banana 3 的 Python / Node / cURL 客户端",
+  "desc": "把 Gemini 的 Nano Banana 3、Pro 和 2.1 包成三种语言都能直接调的客户端：支持透明 PNG、图层输出、SVG 和 8K。",
+  "audience": "要在自己项目里接图像生成、不想啃原始接口文档的开发者",
+  "cat": "AI 与模型"
+ },
+ "mikutyan4/P-Accept": {
+  "title": "P-Accept：估一估你的论文能不能中 ICLR/NeurIPS",
+  "desc": "按盲审同行锚定的方式给论文定位，算出顶会接收概率，也能迁移到架构类会议；带本地网页界面，还能当 Codex/Claude/Gemini 的 Agent Skill 用。",
+  "audience": "投顶会前想先摸个底的研究生和研究者",
+  "cat": "学习与资料"
+ },
+ "Jaksenc/icon-design": {
+  "title": "icon-design：给编码代理用的图标生成技能",
+  "desc": "一个技能包，装进 Claude Code / Codex / Cursor 后，代理就能照着你 App 的风格画一整套图标，或从零出一套统一风格的图标集。",
+  "audience": "用 AI 写前端、缺图标又不想买图标库的人",
+  "cat": "视觉与设计"
  }
 }
