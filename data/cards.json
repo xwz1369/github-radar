@@ -650,5 +650,59 @@
   "desc": "一个技能包，装进 Claude Code / Codex / Cursor 后，代理就能照着你 App 的风格画一整套图标，或从零出一套统一风格的图标集。",
   "audience": "用 AI 写前端、缺图标又不想买图标库的人",
   "cat": "视觉与设计"
+ },
+ "weightspacelabs/theta": {
+  "title": "Theta：把模型权重编码进可微潜空间",
+  "desc": "把神经网络权重压进一个紧凑、可微的潜空间，再解码成能跑的完整网络——等于给「模型本身」做了一套连续表示。仓库放出 200M / 1B / 3B 三个规模的模型和 PyPI 包 wsl-theta，MIT 协议，附 quickstart notebook。",
+  "audience": "研究模型编辑、权重生成/合并、神经网络表示的人",
+  "cat": "AI 与模型"
+ },
+ "O2eg/prompt-and-agent-engineering": {
+  "title": "提示词与智能体工程：一本开源手册",
+  "desc": "从「提一个需求」到「agent 实现、独立评审、验收」的完整流程手册，中英俄西四语在线阅读。给的不只是提示词模板，还有 agent 的工作规则、技能清单、检查项和评审用的提示词，可以按自己项目改写。",
+  "audience": "想让 agent 真正参与交付、而非只当补全器的团队",
+  "cat": "学习与资料"
+ },
+ "anomalyco/baku": {
+  "title": "baku：给 agent 用的无界面 Blender",
+  "desc": "常驻的无界面 Blender 守护进程，agent 不写 Python、只写受限语言 Psychoscript，因此每一步都能精确回滚、留快照。提供 ba CLI 和 MCP 两种接法，可给不同任务开独立 session；Linux x86_64 与 Apple 芯片 macOS 有现成安装，Windows 需源码编译。",
+  "audience": "要做 3D 自动化（建模、渲染、镜头）的 agent 开发者",
+  "cat": "视觉与设计"
+ },
+ "Jaciezyt/bot-avatar": {
+  "title": "bot-avatar：会跟着鼠标转头的扁平头像",
+  "desc": "一个 WebGL 自定义元素，用一张正面图伪造 3D 转头：分层视差、后脑壳、垂下的侧发、转向阴影，眼睛领先、头再跟上。带 Vue 3 / React 封装和 TS 类型，内置表情与动作（play('nod')），还能在浏览器里用自己的图生成头像包；所有头像共用一个离屏 WebGL 上下文，长列表也不炸。",
+  "audience": "想给聊天产品加拟人化头像的前端",
+  "cat": "视觉与设计"
+ },
+ "ThinkOffApp/tensorfold-iphone": {
+  "title": "TensorFold：在 iPhone 上离线跑 35B 大模型",
+  "desc": "iPhone 本机离线跑 Qwen4-35B-A3B（NVFP4）的语音与文字聊天应用，模型下载、语音链路、UI 全在仓库里。目前是预览版，只在 iPhone 16 Pro Max（8GB）上实测过；应用 AGPL-3.0，推理引擎单独仓库、Apache-2.0。",
+  "audience": "想在手机上完全离线用大模型、并愿意自己编译的人",
+  "cat": "AI 与模型"
+ },
+ "marselnenaj/tachyon": {
+  "title": "tachyon：单文件 Rust 地理编码器",
+  "desc": "一个 Rust 二进制就是全世界的地址/POI 搜索服务，不要 JVM、不要 OpenSearch、不要旁挂数据库，接口与 Photon 兼容可直接替换。每个国家编译成一个只读内存映射文件，OSM 全量数据比 Photon 小 9.6 倍；作者测得 8GB 内存下 3625 req/s，硬限 2GB 时仍有 757 req/s 且无 OOM。",
+  "audience": "要自建地点搜索、地址补全而又不想养一套 ES 的人",
+  "cat": "开发工具"
+ },
+ "antfu/sketch-svg-match": {
+  "title": "sketch-svg-match：手绘草图找 SVG 图标",
+  "desc": "零依赖的草图/图形相似度匹配引擎，从 Icônes 里抽出来的。自带纯 TS 的 SVG 光栅化（path 曲线、arc、g 变换、nonzero/evenodd、双色调、亮度 mask 都支持），把描边、填充、双色调和手绘统一到同一视觉域再比对；索引格式 SKM1 每个图标约 170 字节，浏览器、Worker、Node 里行为一致。",
+  "audience": "做图标搜索、白板/草图识别、设计工具的人",
+  "cat": "开发工具"
+ },
+ "Jonnyhlkw/muse-xkit": {
+  "title": "muse-xkit：不登录、不申请 key 也能让 agent 读 X",
+  "desc": "给 AI 智能体免费只读访问 X：读帖全文、看评论、扒账号时间线、关键词搜索、追踪热搜与词频，还能连带抓中文平台热榜。实现是纯 Python 标准库，每条能力背后挂多通道回退（FxEmbed、公开 Nitter 实例、本地 SearXNG、Exa 语义索引、RSSHub、浏览器兜底），哪条挂了自动换下一条，status 一键看通道死活。",
+  "audience": "要给 agent 接 X 数据、又不想付 API 费或挂 cookie 的人",
+  "cat": "AI 与模型"
+ },
+ "HyunSeob/droidpod": {
+  "title": "DroidPod：把闲置安卓机变成 agent 的手机",
+  "desc": "一个 APK，把旧安卓机变成远程 MCP 服务器（Streamable HTTP + OAuth 2.0）：agent 能打开原生应用、读屏、回通知。不需要电脑配对、不需要 root，Android 9+ / arm64，MIT 协议。",
+  "audience": "想给 agent 一个真手机去操作 App 的人",
+  "cat": "效率与自动化"
  }
 }
