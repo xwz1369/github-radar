@@ -1,0 +1,322 @@
+{
+  "weightspacelabs/theta": {
+    "title": "Theta：神经网络的基础模型",
+    "desc": "面向神经网络本身的基座模型，作者把它定位成「神经网络界的通用基础模型」。仓库刚建，具体能力以 README 为准。"
+  },
+  "seek0999v2/Polaris": {
+    "title": "Polaris：堡垒之夜免费助手",
+    "desc": "Windows 上的堡垒之夜伴侣工具：显示当日商店、所有宝箱与 NPC 位置、精怪刷新点，还能从游戏文件里读出无限模式概率与版本改动。无需登录。"
+  },
+  "O2eg/prompt-and-agent-engineering": {
+    "title": "提示词与智能体工程实战指南",
+    "desc": "一份从写提示词、评估提示词，到用规范文档、项目说明和代码评审来指挥编码智能体的实践指南。"
+  },
+  "anomalyco/baku": {
+    "title": "baku：给智能体用的无界面 Blender",
+    "desc": "把 Blender 做成常驻守护进程，提供命令行与 MCP 两种入口，并让人能用 JavaScript（Psychoscript）直接调 bpy 接口，不必写 Python。"
+  },
+  "ampdonortrolley/antimicrox-Enhanced": {
+    "title": "AntiMicroX 增强版（手柄映射）",
+    "desc": "手柄映射工具 AntiMicroX 3.4.1 的非官方增强分支：按游戏自动切换配置、陀螺仪瞄准、宏录制、1000Hz 轮询与延迟监测。仅 Windows x64。"
+  },
+  "Archmorattle/ExplorerPatcher-Enhanced": {
+    "title": "ExplorerPatcher 增强版（改任务栏）",
+    "desc": "ExplorerPatcher 的非官方分支，给配置文件加了图形界面、预设、崩溃保护、一键回滚和更新通道。适用于 Windows 11 22H2 及以上的 x64 系统。"
+  },
+  "AmberVendorRuminate/btcrecover-Enhanced": {
+    "title": "btcrecover 增强版（钱包密码恢复）",
+    "desc": "钱包密码恢复工具 btcrecover 的非官方分支：用向导代替命令行、自动识别钱包类型与加密方式、GPU 任务可断点续跑、支持助记词错字猜测。全程离线。"
+  },
+  "AdmiralForum50/QuickLook-Enhanced": {
+    "title": "QuickLook 增强版（空格键预览）",
+    "desc": "QuickLook 4.1.0 的非官方增强分支：按空格预览 180 多种格式，包括 RAW、HEIC、压缩包和字体；带低内存模式和 GPU 视频解码，提供插件开发包。"
+  },
+  "Archivelyafill/ludusavi-Enhanced": {
+    "title": "ludusavi 增强版（游戏存档备份）",
+    "desc": "游戏存档备份工具 ludusavi 的非官方分支：自动加密备份、去重存储、支持 WebDAV/S3/SFTP 同步，恢复前会做差异校验。"
+  },
+  "larpcity/larpcity-neo": {
+    "title": "LarpCity Neo（实验版）",
+    "desc": "LarpCity 的实验性 C++ 版本，不是正式发行版（正式版在 larpcity/larp）。"
+  },
+  "agentassistantrouter/r2modman-Enhanced": {
+    "title": "r2modman 增强版（模组管理器）",
+    "desc": "Thunderstore 模组管理器 r2modmanPlus 的非官方增强分支：配置快照支持差异恢复、依赖关系图、离线缓存与分享码。"
+  },
+  "AreaScreenSteal/Optimizer-Enhanced": {
+    "title": "Optimizer 增强版（Windows 优化）",
+    "desc": "Windows 优化工具 Optimizer 的非官方分支：配置预设、注册表改动可撤销并有差异对比、遥测地址对照表、冲突检查。"
+  },
+  "AlchemistModify/Sparrow-Wallet-Enhanced": {
+    "title": "Sparrow 钱包增强版（比特币）",
+    "desc": "比特币钱包 Sparrow 的非官方增强分支：便携保险库、批量 PSBT 付款、设备指纹绑定、UTXO 健康检查。自带 Java 运行环境。"
+  },
+  "AssassinMedicStage/vanitygen-plusplus-Enhanced": {
+    "title": "vanitygen++ 增强版（靓号地址）",
+    "desc": "加密货币靓号地址生成器的非官方分支：图形界面、支持 100 多条链、GPU+CPU 调度、导出结果可校验，默认离线运行。"
+  },
+  "Jaciezyt/bot-avatar": {
+    "title": "会跟着鼠标转头的虚拟头像",
+    "desc": "一个扁平风格的卡通头像，头部和眼睛会跟着鼠标移动，用 WebGL 做的 2.5D 效果。"
+  },
+  "xikhar/playbanana3": {
+    "title": "把照片变成可环绕的 3D 场景",
+    "desc": "输入一张图片和它的 Nano Banana 3 图层（深度、法线、分割、分层），生成可以用鼠标环绕查看的 3D 场景。"
+  },
+  "lmdk321321/AI-API-Gateway-Rankings": {
+    "title": "AI API 中转站排行榜",
+    "desc": "罗列各种 OpenAI / Claude / Codex API 中转与代理服务的对比页面，内容以关键词和链接聚合为主。"
+  },
+  "ThinkOffApp/tensorfold-iphone": {
+    "title": "TensorFold：iPhone 上离线跑大模型",
+    "desc": "在 8GB 内存的 iPhone 上离线运行 Qwen4-35B-A3B 做语音和文字对话（预览版）。应用本体 AGPL-3.0，推理引擎 Apache 2.0。"
+  },
+  "marselnenaj/tachyon": {
+    "title": "tachyon：单文件地理编码服务",
+    "desc": "用 Rust 写的全球地名解析服务，单个可执行文件即可跑。作者称体积比 Photon 小近 10 倍，8GB 内存下每秒 3250 次请求，接口兼容 Photon。"
+  },
+  "antfu/sketch-svg-match": {
+    "title": "手绘草图匹配 SVG 图标",
+    "desc": "画几笔手绘草图，找出视觉上最接近的 SVG 图标。"
+  },
+  "Jonnyhlkw/muse-xkit": {
+    "title": "muse-xkit：免登录读 X（推特）",
+    "desc": "给 AI 智能体用的 X 工具箱：读推文和评论、用五种语言搜索、跟踪趋势和热榜。不需要 API key、不需要 Cookie，只用 Python 标准库。"
+  },
+  "matedor159/almacen-mvp": {
+    "title": "almacen：Windows 仓库管理",
+    "desc": "西班牙语的仓储管理小工具：库存、出入库流水、单据和 Excel 导出，可本地免费使用。"
+  },
+  "AabyssZG/NemesIIS-CVE-2026-142748": {
+    "title": "NemesIIS 漏洞利用代码",
+    "desc": "IIS + ASP.NET Framework 未授权远程代码执行漏洞（CVE-2026-142748）的利用脚本。"
+  },
+  "vipeak/vipeak-ai-intro": {
+    "title": "成人向 AI 视频生成接口",
+    "desc": "面向成人的 AI 视频接口：文生视频、图生视频、角色视频，支持异步任务与回调。本质是商业服务推广页。"
+  },
+  "sahib453/WinMac": {
+    "title": "在 Apple 芯片 Mac 上跑 Xbox 游戏",
+    "desc": "用 Metal 后端配合 CrossOver 与 Rosetta 2，在 Apple Silicon Mac 上运行你自己拥有的 Xbox Series 游戏。"
+  },
+  "glycanprenac1987/dota-2-lanecall-overlay": {
+    "title": "Dota 2 计时悬浮窗",
+    "desc": "Dota 2 的计时覆盖层：神符、野怪堆叠、肉山、不朽盾、折磨者与符文冷却，带语音报点，另有选人与出装提示。读取官方游戏数据，Windows 平台。"
+  },
+  "preswithddragom1987/league-of-legends-queuehawk-tracker": {
+    "title": "英雄联盟对局追踪器",
+    "desc": "实时追踪英雄联盟大厅：自动接受对局、自动选人与禁用、显示十名玩家的段位和近期胜率、识别开黑、玩家标签与复活计时悬浮窗。不修改游戏文件。"
+  },
+  "quirucanne1971/dota-2-hourwarden-timer": {
+    "title": "Dota 2 目标计时器",
+    "desc": "Dota 2 的目标计时悬浮窗，带语音提醒：神符、堆叠、莲花、肉山与折磨者，通过官方游戏状态接口与比赛时钟同步。"
+  },
+  "taiparcufel1972/dota-2-wardcall-overlay": {
+    "title": "Dota 2 计时与提示覆盖层",
+    "desc": "Dota 2 的实时计时悬浮窗：神符、莲花、堆叠、肉山与不朽盾，带语音播报，另有选人助手和装备技能提示。"
+  },
+  "italreustan1980/escape-from-tarkov-quietfuse-tracker": {
+    "title": "逃离塔科夫对局助手",
+    "desc": "塔科夫的局内追踪工具：匹配成功与开局提醒、对局与 Scav 计时、任务自动同步、地图位置与 Goon 报告。只读取游戏日志。"
+  },
+  "rodelsverse1973/path-of-exile-2-shardlens-overlay": {
+    "title": "流放之路 2 查价覆盖层",
+    "desc": "流放之路 2 的查价工具：对着任意物品按 Ctrl+D 就能看到实时交易价格、词缀筛选、地图词缀检查与批量通货兑换。"
+  },
+  "bubugx/lumo": {
+    "title": "Lumo：本地优先的 AI 工作台",
+    "desc": "本地优先的 AI 工作台，支持多智能体协作、插件扩展和私有化部署。"
+  },
+  "lxe/inference-optimization": {
+    "title": "推理优化技术手册",
+    "desc": "用 Markdown 整理成书的推理优化技巧库，带排序搜索和只读接口。"
+  },
+  "richardsondx/lean-canadian-law": {
+    "title": "用 Lean 4 形式化加拿大法律",
+    "desc": "把加拿大联邦每一部法律和条例写成 Lean 4 的结构化数据，交叉引用由 Lean 内核校验，英法双语。"
+  },
+  "MemoryRookTunnel/Lossless-Scaling-Desktop": {
+    "title": "无损放大工具（桌面版）",
+    "desc": "无损缩放图片和视频的工具，支持多种格式与算法，号称任意分辨率下保持清晰。"
+  },
+  "FONSmartChain/fsc-signet": {
+    "title": "fsc-signet：轻量以太坊密钥管理",
+    "desc": "用 Elixir 写的以太坊密钥管理器和 RPC 客户端。"
+  },
+  "DeepNeuron/open-recursion": {
+    "title": "open-recursion：递归自我改进框架",
+    "desc": "面向递归自我改进、可验证的智能演化与自主科学发现的开源框架，目标指向所谓「递归超级智能」。目前更多是愿景与论文式描述。"
+  },
+  "portable-markdown/pmd-rs": {
+    "title": "Portable Markdown 的 Rust 实现",
+    "desc": "Portable Markdown（PMD）格式的参考实现，用 Rust 编写。"
+  },
+  "egoist/motionscript": {
+    "title": "motionscript：用代码生成视频",
+    "desc": "零依赖的命令行工具，用 JS/TS/JSX/TSX 写代码渲染视频，底层是 moejs 和 MyGo 的 GPU 渲染插件。"
+  },
+  "51bodila/jailbreak-ai": {
+    "title": "一键去掉模型的拒绝与谄媚",
+    "desc": "用一条命令和一段提示词，去掉 Claude、GPT、Gemini 以及各种开源权重模型的拒答、废话和谄媚式回答。作者提示先读 README。"
+  },
+  "VGLALALA/vodka-rdna": {
+    "title": "VODKA 的 AMD 显卡移植版（Xbox Series 兼容层）",
+    "desc": "把 Xbox Series 兼容层 VODKA 移植到 AMD Radeon 显卡上，基于 skuza-oss/vodka 分叉；属早期实验，作者在 RX 7900 XTX 上测试。"
+  },
+  "i-han9/PureTune": {
+    "title": "轻量 Windows 原生音乐播放器",
+    "desc": "基于 .NET 10 与 WPF、BASS 音频库的 Windows 原生音乐播放器，主打轻量与低占用。"
+  },
+  "chasmlol/reflex2-framewarp-reshade": {
+    "title": "在《赛博朋克 2077》里跑 NVIDIA Reflex 2 帧变形",
+    "desc": "ReShade 插件，让《赛博朋克 2077》用上 NVIDIA Reflex 2 的 Frame Warp（《THE FINALS》里实际运行的同一套运行时）；不含任何 NVIDIA 文件。"
+  },
+  "FaceOnLive/Face-Liveness-Detection-SDK-Windows": {
+    "title": "Windows 人脸活体检测 SDK（私有化部署）",
+    "desc": "可本地部署的被动式防伪服务（REST API），用单张图片识别照片、屏幕翻拍、面具等攻击，面向 eKYC 场景。"
+  },
+  "FaceOnLive/Face-Recognition-SDK-ReactNative": {
+    "title": "React Native 人脸识别 SDK（端侧离线）",
+    "desc": "在 Android / iOS 端侧完成人脸识别、1:N 检索与被动活体检测，离线运行、不走云，可用于 eKYC 与人脸登录。"
+  },
+  "Kuberwastaken/leanvidhan": {
+    "title": "印度宪法的 Lean 形式化项目",
+    "desc": "用 Lean 证明助手把印度宪法条文逐条形式化的工程。"
+  },
+  "AFangTeam/TriBody-Agents": {
+    "title": "三体多 Agent 监工台",
+    "desc": "多 Agent 驾驶舱加 3D 轨道视图，自动同步反重力（Antigravity）额度与忙闲状态。"
+  },
+  "Infatoshi/cs2.c": {
+    "title": "净室重写的 CS2 引擎与光线追踪渲染器",
+    "desc": "用 C/C++/CUDA 净室实现 Counter-Strike 2 引擎并加光追渲染，作者称配 OptiX 9 可达 945k FPS。"
+  },
+  "MANMAY01-bug/local-llm-chat-ui": {
+    "title": "本地 GGUF 模型聊天界面（免安装单文件）",
+    "desc": "Windows 便携 exe，运行后选一个 .gguf 文件，就能在 localhost 打开浏览器聊天界面；不装环境、不联网、不要 API key。"
+  },
+  "Daoqingjun/SheepSkip": {
+    "title": "羊跳跳：无障碍模拟点击小工具",
+    "desc": "借助无障碍服务模拟点击界面上的指定按钮，减少重复操作、节省时间。"
+  },
+  "locraftapp/locavatar": {
+    "title": "本地实时 AI 数字人",
+    "desc": "用 Vidu S3 / SenseNova-Realita(H3) / Pi H3 在本机跑实时 AI 头像，支持 Linux、Windows、macOS。"
+  },
+  "Lunarion31/Sweep": {
+    "title": "免费的 Mac 清理与存储监控",
+    "desc": "Mac 磁盘清理与存储空间监控工具，免费。"
+  },
+  "MassLab-SII/WorldAAKit": {
+    "title": "世界模型统一评测工具箱",
+    "desc": "覆盖视觉理解、视频生成、交互式世界响应与机器人控制的世界模型评测工具集。"
+  },
+  "oswarld/muse-korea": {
+    "title": "给韩国用户准备的 Muse 配置",
+    "desc": "为韩语用户整理的 Muse 智能体配置，可在 Muse 里直接用 Naver、Kakao、Coupang、CatchTable、当根等本地服务。"
+  },
+  "ProtonLumo/lumo-code": {
+    "title": "Lumo Code：私有编码环境",
+    "desc": "Lumo Code 是一个本地 / 私有化运行的编码环境。"
+  },
+  "Supermedo/gowc-pc": {
+    "title": "《战神》1、2 的 PC 原生移植（需自备游戏文件）",
+    "desc": "把 PS3《战神合集》里的《战神》与《战神 II》反编译成 C++ 并做成 PC 原生版；需要你自己的游戏拷贝。"
+  },
+  "0xSero/claude-exit": {
+    "title": "备份并彻底清掉 Claude Code 的痕迹",
+    "desc": "抢救全部 Claude Code 会话与数据、校验备份，然后移除 Claude 相关软件的每一处残留。"
+  },
+  "dinosn/CVE-2026-142748": {
+    "title": "CVE-2026-142748（NemesIIS）PoC",
+    "desc": "IIS + ASP.NET Framework 的未授权 RCE 漏洞 PoC：对默认 IIS 站点发一个 GET 请求，注入的 VB.NET 回显 NEMESIIS-RCE:主机名；2026-12-0x 版本已修复。"
+  },
+  "nogueiraaaabb/aura": {
+    "title": "AURA：给 GTX 16 系显卡的 larp 分叉",
+    "desc": "把 larp 移植到 NVIDIA GTX 16 系 / DXR 1.0 显卡上的分叉版本。"
+  },
+  "Intelfy-Co/virality-skills": {
+    "title": "做「有人点」的游戏：Agent 技能包",
+    "desc": "基于 Intelfy 免费游戏数据 API 的智能体技能，先做 Roblox 缩略图与图标，参考同类头部游戏的做法。"
+  },
+  "hozumiovo/folio": {
+    "title": "Folio：本地 Windows 论文工作台",
+    "desc": "本地运行的 Windows 论文工作台，支持文献阅读、写作、审阅与订阅。"
+  },
+  "Duoasa/Liquid-Glass-Design-Spec": {
+    "title": "macOS 26+ Liquid Glass 设计规范（开放文档）",
+    "desc": "把 macOS 26 起的原生 Liquid Glass 外观整理成开放规范。"
+  },
+  "HyunSeob/droidpod": {
+    "title": "把闲置安卓手机变成 AI 的远程 MCP 服务器",
+    "desc": "一个 APK 就能让旧安卓机当远程 MCP 服务器给 AI 智能体用，不需要电脑、不需要 root。"
+  },
+  "todo-laterx/zalux-r": {
+    "title": "Zalux：Rust 写的 GPU 加速桌面客户端",
+    "desc": "基于 GPUI 的原生桌面客户端，支持 Linux、Windows、macOS。"
+  },
+  "BradleyFarquharson/cohere-metal": {
+    "title": "手写 Metal 内核跑 Cohere 语音转录",
+    "desc": "用自写 Metal 内核跑 Cohere Transcribe 2.0 Nano，M5 Pro 上约 400 倍实时速度，精度与官方实现一致，支持词级时间戳，模型可选 200 MB 版本。"
+  },
+  "letaidowaht/threads-themes": {
+    "title": "Threads 主题（工作用）",
+    "desc": "作者用于工作的 Threads 主题样式，说明极少。"
+  },
+  "Generated-Computers/GCPU": {
+    "title": "跑在 GPU 里的 AI 智能体操作系统",
+    "desc": "把 AI 智能体的操作系统整体放进 GPU 内运行。"
+  },
+  "maobao-ai/banana3-3d-poster": {
+    "title": "一张平面图变 60fps 3D 空间字体海报",
+    "desc": "用 Nano Banana 3 的原生 RGBA 分层与 HyperFrames，把一张产品图或人像做成 60fps 的商业级 3D 空间字体动态海报，自动生成卖点文案与真实景深。"
+  },
+  "hurrell87/family-locator": {
+    "title": "Home Assistant 家庭定位（端到端加密）",
+    "desc": "私有部署的家庭定位组件：实时地图、行程、提醒、撞车检测，位置端到端加密；手机端用免费的 OwnTracks。"
+  },
+  "sahenjp/RustXNG": {
+    "title": "给 AI 智能体用的自建元搜索",
+    "desc": "基于 SearXNG 的自建聚合搜索与事实 grounding 引擎，面向 AI 智能体。"
+  },
+  "RitOnchain/100x-claude-engineer": {
+    "title": "像 100 个 FAANG 资深工程师一样写代码",
+    "desc": "一套让 Claude 按团队协作方式开发的提示词与工作流集合。"
+  },
+  "ynsmroztas/IISniper": {
+    "title": "IISniper：NemesIIS 未授权 RCE 利用",
+    "desc": "针对 IIS + ASP.NET Framework（CVE-2026-142748）的未授权远程代码执行利用工具。"
+  },
+  "EH-bitcoin/true-story-video": {
+    "title": "把一手史料做成短纪录片的技能",
+    "desc": "智能体技能：把原始史料转成短纪录片，附可播放示例与本地 FFmpeg 审片工具。"
+  },
+  "KindStylistString/jenny-mod-official-download": {
+    "title": "Jenny Mod 下载页（疑似假冒下载站）",
+    "desc": "自称 Jenny Mod（Fapcraft）官方下载页，声称支持 Minecraft Forge 1.18–1.21.11；无源码，下载内容无法核实。"
+  },
+  "antostanislav/Dota2Guide": {
+    "title": "Dota 2 攻略（关键词堆砌）",
+    "desc": "描述里堆了十几个 Dota 2 相关关键词，实质内容不明。"
+  },
+  "Falknat/VoxAuth": {
+    "title": "手机一扫确认网站登录与操作",
+    "desc": "在手机上滑一下就能确认你网站上的登录或其他敏感操作。"
+  },
+  "xikhar/terrabanana": {
+    "title": "画个草图，AI 直接生成 3D 地形",
+    "desc": "在浏览器里画布局，Nano Banana 3 把它变成 3D 地形，全程在浏览器内运行。"
+  },
+  "sonbeat/kleaner": {
+    "title": "给开发者的硬盘清理工具（越南语）",
+    "desc": "面向开发者与 vibe coding 用户的硬盘空间清理软件，界面为越南语。"
+  },
+  "Steelman-Labs/dexter": {
+    "title": "Dexter-1：操作电脑的视觉-语言-动作模型",
+    "desc": "面向电脑操作的 VLA（视觉-语言-动作）模型。"
+  },
+  "shegongkuAPI/sgk-api-docs": {
+    "title": "泄露数据查询 API 文档",
+    "desc": "自称聚合百亿级泄露数据、提供查询 API 的文档；数据来源与合法性无法核实，仅供参考了解。"
+  }
+}

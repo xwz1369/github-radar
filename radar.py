@@ -301,6 +301,7 @@ def build(hours=168, min_stars=15):
     total_raw = len(items)
 
     manual = load_cards()
+    zhmap = load_zh()
     hidden = set(manual.get("_hidden", []))
     noise = [dict(i, why="噪声/黑名单") for i in items if is_noise(i) or i["id"] in hidden]
     clean = [i for i in items if not is_noise(i) and i["id"] not in hidden]
@@ -316,6 +317,7 @@ def build(hours=168, min_stars=15):
         it["desc_zh"] = card.get("desc", "")
         it["audience"] = card.get("audience", "")
         it["curated"] = bool(card)
+        it["translated"] = False
         it["updated"] = (it["pushed_at"] or it["created_at"])[:10]
 
     # 没写中文卡的条目照样上架，用自动摘要兜底，卡片上标「自动」，不冒充人工整理。
@@ -340,9 +342,18 @@ def build(hours=168, min_stars=15):
     for it in clean:
         it["auto"] = not it["curated"]
         if it["auto"]:
-            it["title_zh"] = it["title_zh"] or auto_title(it)
-            it["desc_zh"] = it["desc_zh"] or auto_desc(it)
-            it["audience"] = it["audience"] or "还没写整理卡，下面这段是自动摘要"
+            # 自动条目的中文优先用 data/zh.json 里的人工翻译；没有才退回机械摘要，
+            # 前端靠 translated 标记区分「机翻整理」和「自动摘要」，不混为一谈。
+            tr = zhmap.get(it["id"]) or {}
+            if tr:
+                it["title_zh"] = it["title_zh"] or tr.get("title") or auto_title(it)
+                it["desc_zh"] = it["desc_zh"] or tr.get("desc") or auto_desc(it)
+                it["audience"] = it["audience"] or "还没写整理卡，上面这段是翻好的英文简介"
+                it["translated"] = True
+            else:
+                it["title_zh"] = it["title_zh"] or auto_title(it)
+                it["desc_zh"] = it["desc_zh"] or auto_desc(it)
+                it["audience"] = it["audience"] or "还没写整理卡，下面这段是自动摘要"
 
     for it in clean:
         it["nodesc"] = bool(not it["desc_en"] and not it.get("desc_zh")
@@ -360,6 +371,7 @@ def build(hours=168, min_stars=15):
             "filtered": total_raw - len(clean),
             "curated": sum(1 for i in clean if i["curated"]),
             "auto": sum(1 for i in clean if not i["curated"]),
+            "translated": sum(1 for i in clean if i.get("translated")),
             "noise": len(noise),
             "clustered": clustered,
             "auto_dropped": dropped_auto,
@@ -511,6 +523,14 @@ def load_cards():
     with open(p, encoding="utf-8") as f:
         d = json.load(f)
     return {k: v for k, v in d.items() if not k.startswith("_")} | {"_hidden": d.get("_hidden", [])}
+
+def load_zh():
+    p = os.path.join(DATA, "zh.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as f:
+        d = json.load(f)
+    return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
 if __name__ == "__main__":

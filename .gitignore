@@ -3,6 +3,8 @@ data/*
 # 但人工整理的种子数据要进仓库，别人克隆下来才有东西可看
 !data/cards.json
 !data/useful.json
+# 机翻的中文简介是人工成果，必须进仓库，否则每次 Actions 重建都会退回英文
+!data/zh.json
 __pycache__/
 *.pyc
 .venv/

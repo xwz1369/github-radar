@@ -7,9 +7,9 @@ const VIEWS = {
   daily: {
     sub: '每天 08:00 更新 · 过去 7 天新建的仓库',
     title: '别再瞎逛 GitHub 了',
-    hero: '最近一周新冒出来的开源仓库：带「精选」的是人工整理过的一句话，其余是自动摘要。',
+    hero: '把新冒出来的开源仓库过一遍：先挑出新鲜的，再把英文简介翻成中文，最后把真好用的标成「精选」。',
     ph: '搜你想解决的问题，比如 剪贴板 / PDF / 越狱',
-    foot: '数据来自 GitHub Search API · 「精选」= 人工写过整理卡，「自动」= 机器摘要 · GitHub 打不开时，详情页可用「镜像打开」或复制链接',
+    foot: '数据来自 GitHub Search API · 每一步都标清楚：精选=人工挑过并写了用途，机翻=英文简介已翻成中文，自动=机器摘要 · GitHub 打不开时，详情页可用「镜像打开」或复制链接',
     api: '/api/feed',
   },
   useful: {
@@ -256,7 +256,8 @@ function renderMeta(m, items) {
     const c = m.counts || {};
     // 「过滤」这种数字读者看不懂也不关心，改成说清榜上有什么：
     // 精选（人工写过卡）多少条、自动（机器摘要）多少条。
-    $('#stats').innerHTML = `<b>${c.listed ?? 0}</b> 个在榜<br>精选 ${c.curated ?? 0} · 自动 ${c.auto ?? 0}`;
+    const trN = c.translated ?? 0;
+    $('#stats').innerHTML = `<b>${c.listed ?? 0}</b> 个在榜<br>精选 ${c.curated ?? 0}${trN ? ` · 机翻 ${trN}` : ''} · 自动 ${c.auto ?? 0}`;
     $('#today').textContent = `${m.date} · 过去 ${Math.round((m.window_hours || 48) / 24)} 天新建`;
     $('#gen').textContent = '生成于 ' + String(m.generated_at || '').replace('T', ' ').slice(0, 16);
   } else {
@@ -452,7 +453,9 @@ function renderFeed(items) {
     // 精选 = 人工写过卡；自动 = 机器摘要。必须让人一眼看出哪条没被人工看过。
     const tag = it.curated
       ? `<span class="tag pick">精选</span><span class="tag ${diffCls(it.difficulty)}">${esc(it.difficulty)}</span>`
-      : '<span class="tag auto">自动摘要</span>';
+      : (it.translated
+        ? '<span class="tag auto">机翻整理</span>'
+        : '<span class="tag auto">自动摘要</span>');
     const spark = sparkSvg(it.trend);
     const votesN = (it.votes && it.votes.total) ? `<span class="tag vote-tag">${it.votes.total} 人评过</span>` : '';
     return `<article class="card ${it.curated ? 'curated' : ''}" data-id="${esc(it.id)}">
@@ -536,7 +539,9 @@ async function openRepo(id, fromHistory) {
       ${it.curated
         ? `<dt>适合谁</dt><dd>${esc(it.audience || it.why || '作者未说明，看 README 判断')}</dd>
            <dt>上手难度</dt><dd>${esc(it.difficulty || '未评级')}</dd>`
-        : `<dt>整理状态</dt><dd class="auto-note">自动摘要，还没人工整理过——「适合谁」「上手难度」这类判断要等写卡才有</dd>`}
+        : (it.translated
+          ? `<dt>整理状态</dt><dd class="auto-note">简介已按原文翻成中文，但还没人工写卡——「适合谁」「上手难度」这类判断要等写卡才有</dd>`
+          : `<dt>整理状态</dt><dd class="auto-note">自动摘要，还没人工整理过——「适合谁」「上手难度」这类判断要等写卡才有</dd>`)}
       <dt>项目类型</dt><dd>${esc(it.category || it.cat || '其他')}</dd>
       <dt>数据</dt><dd>★ ${fmt(it.star)} · Fork ${fmt(it.forks)} · ${esc(it.lang || '未标注语言')} · ${esc(it.license || '未声明协议')}</dd>
       <dt>数据更新</dt><dd>${esc(it.updated || '—')}</dd>
