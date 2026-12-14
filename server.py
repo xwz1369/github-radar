@@ -243,7 +243,7 @@ def useful_score(it):
     投票是「用过的人说好不好」，人工卡是「我筛过」，star 只是热度——顺序不能反。"""
     v = it.get("votes") or {}
     score = (v.get("score") or 0) * 3          # 用过的人说好不好，权重最高
-    curated = 2 if it.get("curated") else 0    # 人工筛过
+    curated = 3 if it.get("curated") else 0    # 人工筛过（比自动摘要高 3 分，投票仍压得住）
     star = min((it.get("star") or 0) / 100000, 1) * 0.5   # 热度只占零头，避免大仓库霸榜
     fresh = 0.5
     p = (it.get("updated") or it.get("pushed") or "")[:10]
@@ -260,8 +260,10 @@ def order(items, sort):
         return sorted(items, key=lambda x: x.get("created_at", "") or x.get("pushed", ""), reverse=True)
     if sort == "useful":
         return sorted(items, key=lambda x: (-useful_score(x), -(x.get("star") or 0)))
-    # 无描述的仓库同分时排到后面：不是不能看，但不该抢有说明的仓库的位置
-    return sorted(items, key=lambda x: (bool(x.get("nodesc")), -(x.get("star") or 0)))
+    # 默认热度榜：精选先排，其次有描述的，最后才比 star。
+    # 无描述的仓库不是不能看，但不该抢写过卡的位置。
+    return sorted(items, key=lambda x: (not x.get("curated"), bool(x.get("nodesc")),
+                                        -(x.get("star") or 0)))
 
 
 _hist_cache = {"sig": None, "at": 0.0, "data": {}}

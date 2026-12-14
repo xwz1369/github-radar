@@ -59,6 +59,62 @@ DIFF_EASY = "直接下载使用"
 DIFF_MID = "需要简单配置"
 DIFF_HARD = "需要开发环境"
 
+# —— 兜底摘要用的中英对照 ——
+# 没人写整理卡的仓库也要能上架（不然每天新冒出来的全被挡在门外，榜单会空），
+# 但自动摘要翻不了整句英文，只把最常见的名词换成中文，句子骨架保持原样。
+# 词表故意做得小：只收「换成中文明显更好读」的词，专有名词一律保留原样。
+TERM_ZH = {
+    "cli": "命令行", "command line": "命令行", "command-line": "命令行", "tool": "工具",
+    "tools": "工具", "library": "库", "framework": "框架", "editor": "编辑器",
+    "browser": "浏览器", "extension": "扩展", "plugin": "插件", "app": "应用",
+    "application": "应用", "server": "服务端", "client": "客户端", "api": "接口",
+    "sdk": "开发包", "runtime": "运行时", "compiler": "编译器", "parser": "解析器",
+    "database": "数据库", "proxy": "代理", "downloader": "下载器", "manager": "管理器",
+    "viewer": "查看器", "converter": "转换器", "generator": "生成器", "automation": "自动化",
+    "monitor": "监控", "monitoring": "监控", "sync": "同步", "backup": "备份",
+    "scraper": "抓取", "crawler": "爬虫", "search": "搜索", "chat": "聊天",
+    "image": "图片", "video": "视频", "audio": "音频", "game": "游戏",
+    "emulator": "模拟器", "bot": "机器人", "llm": "大模型", "model": "模型",
+    "prompt": "提示词", "agent": "智能体", "dataset": "数据集", "desktop": "桌面",
+    "mobile": "移动端", "web": "网页", "script": "脚本", "terminal": "终端",
+    "reverse engineering": "逆向工程", "jailbreak": "越狱", "self-hosted": "自托管",
+    "open-source": "开源", "command": "命令", "settings": "设置", "config": "配置",
+}
+
+
+def translate_terms(text: str) -> str:
+    out = text or ""
+    # 长词优先，避免 "command line" 被拆成 "command"+"line"
+    for en in sorted(TERM_ZH, key=len, reverse=True):
+        out = re.sub(r"(?i)(?<![a-z])" + re.escape(en) + r"(?![a-z])", TERM_ZH[en], out)
+    return out
+
+
+def auto_title(item) -> str:
+    """没人工卡时的标题：直接用原文描述首句，半翻的句子比英文更难读。"""
+    d = (item.get("desc_en") or "").strip()
+    if d:
+        first = re.split(r"[.。!！?？;；]", d)[0].strip()
+        if 6 <= len(first) <= 62:
+            return first
+    return item["name"]
+
+
+def auto_desc(item) -> str:
+    """没人工卡时的摘要：中文说清是什么类、用什么写的，原文描述照抄不翻译。
+
+    逐词替换会把 "Open an app" 拼成 "Open an 应用" 这种四不像，比英文更难读；
+    技术英文比半吊子中译好懂，所以只给中文框架，正文保持原样。
+    """
+    lang = item.get("lang") or ""
+    cat = item.get("category") or "开源"
+    topics = (item.get("topics") or [])[:3]
+    head = f"{lang} 写的{cat}项目" if lang else f"{cat}项目"
+    if topics:
+        head += "（" + "、".join(topics) + "）"
+    body = (item.get("desc_en") or "").strip()
+    return head + ("：" + body[:130] if body else "。作者没写描述。")
+
 
 def http_json(url: str, timeout: int = 25):
     req = urllib.request.Request(url, headers=gh_headers())
@@ -84,12 +140,29 @@ def scrape_meta(repo_id: str):
             "url": "https://github.com/" + repo_id}
 
 
-def search_new(hours: int = 48, min_stars: int = 15, per_page: int = 100):
+def search_new(hours: int = 168, min_stars: int = 15, per_page: int = 100, pages: int = 3):
+    """按 star 降序翻几页。
+
+    只抓第一页（100 条）的后果：昨天写过卡、但 star 排在 100 名之后的仓库
+    第二天就抓不到了，精选池越用越空。翻 3 页能把窗口内的长尾一起带回来。
+    """
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).strftime("%Y-%m-%d")
     q = f"created:>{since} stars:>{min_stars}"
-    url = f"{API}/search/repositories?q={urllib.parse.quote(q)}&sort=stars&order=desc&per_page={per_page}"
-    data = http_json(url)
-    return data.get("items", [])
+    out = []
+    for pg in range(1, max(1, pages) + 1):
+        url = (f"{API}/search/repositories?q={urllib.parse.quote(q)}"
+               f"&sort=stars&order=desc&per_page={per_page}&page={pg}")
+        try:
+            data = http_json(url)
+        except Exception as e:
+            print(f"[radar] 第 {pg} 页抓取失败：{e}")
+            break
+        items = data.get("items", [])
+        out.extend(items)
+        if len(items) < per_page:
+            break
+        time.sleep(2)   # 搜索接口匿名 10 次/分钟，留点余量
+    return out
 
 
 def norm(repo):
@@ -206,14 +279,14 @@ def status_write(**kw):
 
 
 def write_pending(pending):
-    """待整理清单：这些条目暂时不上榜，等写好中文卡再进。"""
+    """待整理清单：这些条目已经用自动摘要上架了，这里记的是「还欠哪些人工卡」。"""
     path = os.path.join(DATA, "pending.md")
     if not pending:
         if os.path.exists(path):
             os.remove(path)
         return []
-    lines = ["# 待整理（暂未上架）", "",
-             f"共 {len(pending)} 条。补进 data/cards.json 后重新构建即可上架。", ""]
+    lines = ["# 待整理（已在榜，但用的是自动摘要）", "",
+             f"共 {len(pending)} 条。给其中任意一条补进 data/cards.json，它下次构建就会变成「精选」。", ""]
     for it in sorted(pending, key=lambda x: -(x.get("star") or 0)):
         lines.append(f"- [ ] `{it['id']}` ★{it.get('star') or 0} — {(it.get('desc_en') or '（无描述）')[:90]}")
     with open(path, "w", encoding="utf-8") as f:
@@ -221,7 +294,7 @@ def write_pending(pending):
     return [it["id"] for it in pending]
 
 
-def build(hours=48, min_stars=15):
+def build(hours=168, min_stars=15):
     status_write(last_attempt=dt.datetime.now().astimezone().isoformat(timespec="seconds"))
     raw = search_new(hours=hours, min_stars=min_stars)
     items = [norm(r) for r in raw]
@@ -231,7 +304,9 @@ def build(hours=48, min_stars=15):
     hidden = set(manual.get("_hidden", []))
     noise = [dict(i, why="噪声/黑名单") for i in items if is_noise(i) or i["id"] in hidden]
     clean = [i for i in items if not is_noise(i) and i["id"] not in hidden]
+    before_cluster = len(clean)
     clean = cluster(clean)
+    clustered = before_cluster - len(clean)
     for it in clean:
         card0 = manual.get(it["id"], {})
         it["category"] = card0.get("cat") or classify(it)
@@ -243,11 +318,31 @@ def build(hours=48, min_stars=15):
         it["curated"] = bool(card)
         it["updated"] = (it["pushed_at"] or it["created_at"])[:10]
 
-    # 没写中文卡的条目不上榜。
-    # 以前的做法是照旧入榜、卡片上挂一个「未整理·原描述」，等于把没做完的活展示给读者，
-    # 而且每天新抓的条目都会漏过来。现在一律先在 data/pending.md 里排队，整理完才上架。
+    # 没写中文卡的条目照样上架，用自动摘要兜底，卡片上标「自动」，不冒充人工整理。
+    # 早先的规则是「没写卡不上架」，结果每天 48 小时窗口一滚动，榜上只剩个位数——
+    # 人工卡永远追不上每天新冒出来的仓库。所以改成：人工卡=精选，无卡=自动。
+    #
+    # 但“全部无卡条目都上”会把榜单灌成 300 条：抓 3 页就是为了不漏掉已写卡的长尾，
+    # 顺带也把一堆 30 星的半成品拖进来了。所以自动条目过两道闸：
+    # 有描述的 + star 不低于 AUTO_MIN_STARS，且总数封顶 AUTO_LIMIT 条。
+    AUTO_MIN_STARS = 60
+    AUTO_LIMIT = 80
+    auto_pool = [it for it in clean if not it["curated"]
+                 and (it.get("star") or 0) >= AUTO_MIN_STARS
+                 and (it.get("desc_en") or "").strip()]
+    auto_pool.sort(key=lambda x: -(x.get("star") or 0))
+    keep_auto = {it["id"] for it in auto_pool[:AUTO_LIMIT]}
+    kept = [it for it in clean if it["curated"] or it["id"] in keep_auto]
+    dropped_auto = len(clean) - len(kept)
+    clean = kept
+
     pending = [it for it in clean if not it["curated"]]
-    clean = [it for it in clean if it["curated"]]
+    for it in clean:
+        it["auto"] = not it["curated"]
+        if it["auto"]:
+            it["title_zh"] = it["title_zh"] or auto_title(it)
+            it["desc_zh"] = it["desc_zh"] or auto_desc(it)
+            it["audience"] = it["audience"] or "还没写整理卡，下面这段是自动摘要"
 
     for it in clean:
         it["nodesc"] = bool(not it["desc_en"] and not it.get("desc_zh")
@@ -264,6 +359,10 @@ def build(hours=48, min_stars=15):
             "listed": len(clean),
             "filtered": total_raw - len(clean),
             "curated": sum(1 for i in clean if i["curated"]),
+            "auto": sum(1 for i in clean if not i["curated"]),
+            "noise": len(noise),
+            "clustered": clustered,
+            "auto_dropped": dropped_auto,
             "pending_cards": len(pending),
         },
         "items": clean,
@@ -425,8 +524,8 @@ if __name__ == "__main__":
         raise SystemExit(1)
     c = p["counts"]
     print(f"[radar] 抓取 {c['fetched']} → 上架 {c['listed']}（过滤 {c['filtered']}，"
-          f"整理卡 {c['curated']}，待整理 {c.get('pending_cards', 0)}）")
+          f"精选 {c['curated']}，自动 {c.get('auto', 0)}）")
     if c.get('pending_cards'):
-        print(f"[radar] 有 {c['pending_cards']} 条没写中文卡，已排队到 data/pending.md，暂不上架")
+        print(f"[radar] 其中 {c['pending_cards']} 条走自动摘要，写卡清单见 data/pending.md")
     for it in p["items"][:12]:
         print(f"  {it['star']:>5}★ {it['category']:<7} {it['id']}")

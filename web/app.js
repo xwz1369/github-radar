@@ -5,11 +5,11 @@ const fmt = (n) => n == null ? '—' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' :
 
 const VIEWS = {
   daily: {
-    sub: '每天 08:00 更新 · 只看过去 48 小时新出现的',
+    sub: '每天 08:00 更新 · 过去 7 天新建的仓库',
     title: '别再瞎逛 GitHub 了',
-    hero: '每天新增的开源仓库，人工整理成一句话能看懂的样子。',
+    hero: '最近一周新冒出来的开源仓库：带「精选」的是人工整理过的一句话，其余是自动摘要。',
     ph: '搜你想解决的问题，比如 剪贴板 / PDF / 越狱',
-    foot: '数据来自 GitHub Search API · 只上榜人工整理过的条目，没写卡的不上架 · GitHub 打不开时，详情页可用「镜像打开」或复制链接',
+    foot: '数据来自 GitHub Search API · 「精选」= 人工写过整理卡，「自动」= 机器摘要 · GitHub 打不开时，详情页可用「镜像打开」或复制链接',
     api: '/api/feed',
   },
   useful: {
@@ -130,7 +130,7 @@ function hay(it) {
 function localUsefulScore(it) {
   const v = it.votes || {};
   const score = (v.score || 0) * 3;
-  const curated = it.curated ? 2 : 0;
+  const curated = it.curated ? 3 : 0;
   const star = Math.min((it.star || 0) / 100000, 1) * 0.5;
   let fresh = 0.5;
   const p = String(it.updated || it.pushed || '').slice(0, 10);
@@ -152,7 +152,10 @@ function applyLocal(items, q, cat, sort) {
   } else if (sort === 'useful') {
     by.sort((a, b) => localUsefulScore(b) - localUsefulScore(a) || (b.star || 0) - (a.star || 0));
   } else {
-    by.sort((a, b) => (a.nodesc ? 1 : 0) - (b.nodesc ? 1 : 0) || (b.star || 0) - (a.star || 0));
+    // 热度榜里精选先排：人工写过卡的确实是这批里更值得看的，star 只在同档内比较
+    by.sort((a, b) => (b.curated ? 1 : 0) - (a.curated ? 1 : 0)
+      || (a.nodesc ? 1 : 0) - (b.nodesc ? 1 : 0)
+      || (b.star || 0) - (a.star || 0));
   }
   return by;
 }
@@ -231,8 +234,10 @@ function renderMeta(m, items) {
   renderBanner(m);
   if (state.view === 'daily') {
     const c = m.counts || {};
-    $('#stats').innerHTML = `<b>${c.listed ?? 0}</b> 个今日上架<br>已过滤 ${c.filtered ?? 0}`;
-    $('#today').textContent = `${m.date} · 过去 ${m.window_hours} 小时新建`;
+    // 「过滤」这种数字读者看不懂也不关心，改成说清榜上有什么：
+    // 精选（人工写过卡）多少条、自动（机器摘要）多少条。
+    $('#stats').innerHTML = `<b>${c.listed ?? 0}</b> 个在榜<br>精选 ${c.curated ?? 0} · 自动 ${c.auto ?? 0}`;
+    $('#today').textContent = `${m.date} · 过去 ${Math.round((m.window_hours || 48) / 24)} 天新建`;
     $('#gen').textContent = '生成于 ' + String(m.generated_at || '').replace('T', ' ').slice(0, 16);
   } else {
     const total = (m.counts && m.counts.listed) || items.length;
@@ -285,7 +290,7 @@ function sparkSvg(vals) {
 function renderHot48(list) {
   const el = $('#hot48');
   if (state.view !== 'useful' || !list || !list.length) { el.hidden = true; el.innerHTML = ''; return; }
-  el.innerHTML = `<h3>过去 48 小时也好用 <span>人工挑过的新仓库</span></h3>
+  el.innerHTML = `<h3>这一周也好用 <span>人工挑过的新仓库</span></h3>
     <ul>${list.map((it) => `<li data-id="${esc(it.id)}">
         <b>${esc(it.title_zh || it.title || it.name || it.id)}</b>
         <i>${esc(it.category || it.cat || '')}</i>
@@ -306,9 +311,10 @@ function renderFeed(items) {
     const cat = it.category || it.cat;
     const delta = it.star_delta ? `<span class="delta">+${fmt(it.star_delta)}</span>` : '';
     const why = it.why ? `<p class="why">留给：${esc(it.why)}</p>` : '';
+    // 精选 = 人工写过卡；自动 = 机器摘要。必须让人一眼看出哪条没被人工看过。
     const tag = it.curated
-      ? `<span class="tag ${diffCls(it.difficulty)}">${esc(it.difficulty)}</span>`
-      : '';
+      ? `<span class="tag pick">精选</span><span class="tag ${diffCls(it.difficulty)}">${esc(it.difficulty)}</span>`
+      : '<span class="tag auto">自动摘要</span>';
     const spark = sparkSvg(it.trend);
     const votesN = (it.votes && it.votes.total) ? `<span class="tag vote-tag">${it.votes.total} 人评过</span>` : '';
     return `<article class="card ${it.curated ? 'curated' : ''}" data-id="${esc(it.id)}">
@@ -389,8 +395,10 @@ async function openRepo(id, fromHistory) {
     <p class="lead">${esc(it.desc_zh || it.desc || it.desc_en || '作者没有写描述。')}</p>
     ${it.why ? `<p class="lead why2">留给：${esc(it.why)}</p>` : ''}
     <dl class="kv">
-      <dt>适合谁</dt><dd>${esc(it.audience || it.why || '作者未说明，看 README 判断')}</dd>
-      <dt>上手难度</dt><dd>${esc(it.difficulty || '未评级')}</dd>
+      ${it.curated
+        ? `<dt>适合谁</dt><dd>${esc(it.audience || it.why || '作者未说明，看 README 判断')}</dd>
+           <dt>上手难度</dt><dd>${esc(it.difficulty || '未评级')}</dd>`
+        : `<dt>整理状态</dt><dd class="auto-note">自动摘要，还没人工整理过——「适合谁」「上手难度」这类判断要等写卡才有</dd>`}
       <dt>项目类型</dt><dd>${esc(it.category || it.cat || '其他')}</dd>
       <dt>数据</dt><dd>★ ${fmt(it.star)} · Fork ${fmt(it.forks)} · ${esc(it.lang || '未标注语言')} · ${esc(it.license || '未声明协议')}</dd>
       <dt>数据更新</dt><dd>${esc(it.updated || '—')}</dd>

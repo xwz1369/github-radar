@@ -28,7 +28,7 @@ jobs:
       - name: 采集过去 48 小时
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 radar.py 48
+        run: python3 radar.py 168
 
       - name: 起本地服务并打包静态页
         run: |

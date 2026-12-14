@@ -34,14 +34,14 @@ GitHub 上每天新建的仓库有上千个，能用的没几个。官方 Trendi
 
 ```bash
 git clone https://github.com/xwz1369/github-radar && cd github-radar
-python3 radar.py 48     # 采集一次：过去 48 小时、star > 15
+python3 radar.py 168     # 采集一次：过去 7 天、star > 15
 python3 server.py       # 打开 http://127.0.0.1:8848
 ```
 
 每天自动更新（采集完刷新页面即可，不用重启）：
 
 ```cron
-0 8 * * * cd /path/to/github-radar && /usr/bin/python3 radar.py 48 >> data/cron.log 2>&1
+0 8 * * * cd /path/to/github-radar && /usr/bin/python3 radar.py 168 >> data/cron.log 2>&1
 ```
 
 端口、监听地址、代理信任都用环境变量：
@@ -189,7 +189,7 @@ POST /api/refresh            # 仅 loopback 或带 X-Radar-Key；后台跑，立
 - **分类靠关键词词表**，中文词表只覆盖见过的那批数据，新领域会有项目掉进「其他」。每月复审时跑 `python3 review.py --cats` 顺手补词，不追 0。
 - **涨星要攒数据**。刚部署时没有历史快照，卡片上不显示增量，跑几天才有曲线。
 - **没写卡的不上榜**。`radar.py` 构建时会剔除没有中文卡的条目，并把它们写进 `data/pending.md` 排队等人补；`check_cards.py` 在有缺卡时直接报错。宁可少上几条，也不拿未整理的半成品充数，更不用机器翻译顶替整理。
-- **榜单只有 48 小时窗口**。想要更长周期的，改 `radar.py 48` 里的小时数即可，但窗口越长噪声越多。
+- **榜单窗口默认 7 天**。改 `radar.py 168` 里的小时数即可调整周期，窗口越长噪声越多。
 
 ## 设计上的取舍
 
