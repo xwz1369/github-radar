@@ -299,7 +299,117 @@ function voteHtml(it) {
   </div>`;
 }
 
+// ---------- 全库兜底：榜单里搜不到时去 GitHub 搜索 ----------
+// 站点是纯静态托管（gh-pages / 离线单文件），没有 /api/*，所以这里前端直接调
+// GitHub 的搜索接口（它带 CORS）。只在用户点按钮时发请求，搜索本身仍走本地过滤。
+const FB_MIRROR = 'https://gh-proxy.com/#';
+
+function fbCandidates(q) {
+  const out = [];
+  tokenize(q).forEach((g) => {
+    const ascii = g.filter((t) => /^[\x00-\x7f]+$/.test(t) && t.length >= 2);
+    const zh = g.filter((t) => !/^[\x00-\x7f]+$/.test(t) && t.length >= 2);
+    out.push(...ascii.slice(0, 2), ...zh.slice(0, 2));
+  });
+  return [...new Set(out)].slice(0, 4);
+}
+
+async function ghSearch(term) {
+  const u = `https://api.github.com/search/repositories?q=${encodeURIComponent(term)}`
+    + '&sort=stars&order=desc&per_page=30';
+  const r = await fetch(u, { headers: { Accept: 'application/vnd.github+json' } });
+  if (!r.ok) {
+    throw new Error(r.status === 403 || r.status === 429
+      ? '查得太频繁了，等一分钟再试' : `GitHub 返回 ${r.status}`);
+  }
+  const d = await r.json();
+  return d.items || [];
+}
+
+function renderFallbackHint(show) {
+  const el = $('#fallback');
+  if (!el) return;
+  if (!show) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="fbhead">
+      <b>榜单里没有「${esc(state.q)}」</b>
+      <span>今日榜只收最近 7 天新建的仓库，老项目不在这里。</span>
+      <button id="fbGo" type="button">从 GitHub 全库搜一遍</button>
+    </div>`;
+  $('#fbGo').onclick = () => loadFallback(state.q);
+}
+
+function fbCard(it, i) {
+  const url = it.html_url || `https://github.com/${it.full_name}`;
+  const upd = (it.pushed_at || '').slice(0, 10);
+  return `<article class="card fbcard" data-url="${esc(url)}">
+      <div class="card-top">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="rname">${esc(it.full_name)}</span>
+        <span class="star">★ ${fmt(it.stargazers_count)}</span>
+      </div>
+      <h3>${esc(it.name)}</h3>
+      <p>${esc(it.description || '作者没有写描述。')}</p>
+      <div class="tags">
+        <span class="tag fb">来自全库</span>
+        ${it.language ? `<span class="tag">${esc(it.language)}</span>` : ''}
+        ${upd ? `<span class="tag">更新于 ${esc(upd)}</span>` : ''}
+      </div>
+      <div class="fbacts">
+        <button type="button" data-act="mirror">镜像打开</button>
+        <button type="button" data-act="open">GitHub 打开</button>
+      </div>
+    </article>`;
+}
+
+async function loadFallback(q) {
+  const el = $('#fallback');
+  if (!el) return;
+  el.hidden = false;
+  const cands = fbCandidates(q);
+  if (!cands.length) {
+    el.innerHTML = `<div class="fbhead"><b>这句话里没有能拿去搜的词</b></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="fbhead"><b>正在 GitHub 全库搜「${esc(q)}」…</b></div>`;
+  let rows = [], used = '';
+  try {
+    for (const term of cands.slice(0, 3)) {
+      const got = await ghSearch(term);
+      // GitHub 搜索是模糊匹配，按 star 排完常把无关大盘顶上来（搜 note 第一个是 awesome）。
+      const keep = got.filter((it) =>
+        cands.some((c) => `${it.name} ${it.description || ''}`.toLowerCase().includes(c)));
+      if (keep.length) { rows = keep; used = term; break; }
+    }
+  } catch (e) {
+    el.innerHTML = `<div class="fbhead bad"><b>全库搜索没成功</b><span>${esc(e.message)}</span></div>`;
+    return;
+  }
+  if (!rows.length) {
+    el.innerHTML = `<div class="fbhead"><b>全库也没有对口的仓库</b><span>换个说法试试，比如用英文关键词。</span></div>`;
+    return;
+  }
+  rows.sort((a, b) => {
+    const ra = cands.some((c) => (a.name || '').toLowerCase().includes(c)) ? 0 : 1;
+    const rb = cands.some((c) => (b.name || '').toLowerCase().includes(c)) ? 0 : 1;
+    return ra - rb || b.stargazers_count - a.stargazers_count;
+  });
+  el.innerHTML = `<div class="fbhead ok"><b>以下是 GitHub 全库里的老项目</b>
+      <span>按 star 排，不在今日榜单内 · 搜索词：${esc(used)}</span></div>`
+    + rows.slice(0, 12).map(fbCard).join('');
+  el.querySelectorAll('.fbacts button').forEach((b) => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const url = b.closest('.fbcard').dataset.url;
+      const target = b.dataset.act === 'mirror' ? FB_MIRROR + url : url;
+      const w = window.open(target, '_blank', 'noreferrer');
+      if (!w) location.href = target;
+    };
+  });
+}
+
 function sparkSvg(vals) {
+
   if (!Array.isArray(vals) || vals.length < 2) return '';
   const w = 46, h = 14, min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
   const pts = vals.map((v, i) => `${((i / (vals.length - 1)) * w).toFixed(1)},${(h - 1 - ((v - min) / span) * (h - 2)).toFixed(1)}`);
@@ -325,6 +435,9 @@ function renderFeed(items) {
   if (!items.length) $('#empty').textContent = state.q || state.cat !== '全部'
     ? '没有匹配的仓库。换个关键词，或点「全部」看所有分类。'
     : '今天的榜单是空的。下一次 08:00 采集后会自动更新。';
+  // 榜单只收「过去 7 天新建」的仓库，所以「剪贴板」这种常用词经常一条都没有。
+  // 空结果时给一个去全库找的入口，但不自动发请求——那是额外一次联网。
+  renderFallbackHint(items.length === 0 && state.q.trim());
   $('#feed').innerHTML = items.map((it, i) => {
     const title = it.title_zh || it.title || it.name || it.id;
     const desc = it.desc_zh || it.desc || it.desc_en || '作者没有写描述。';

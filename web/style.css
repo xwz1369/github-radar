@@ -179,3 +179,19 @@ main{padding:18px 16px 40px;max-width:720px;margin:0 auto}
 .mirrorline { margin: 6px 0 0; font-size: 12px; opacity: .8; }
 
 .auto-note{color:#8b919b}
+
+/* 全库兜底：榜单里搜不到时的入口与老项目卡片 */
+.fallback-sec{margin-top:18px}
+.fbhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;margin-bottom:12px;
+  border:1px dashed #2b303a;border-radius:10px;background:#0f1216;font-size:13px;color:var(--dim)}
+.fbhead b{color:#e6e9ef;font-size:14px}
+.fbhead span{flex:1 1 100%;font-size:12px;line-height:1.5}
+.fbhead button{padding:6px 14px;border-radius:8px;border:1px solid rgba(255,107,44,.4);
+  background:rgba(255,107,44,.12);color:var(--acc2,#ff8a4c);font-size:13px;cursor:pointer}
+.fbhead.ok{border-style:solid;border-color:#24303d}
+.fbhead.bad{border-color:rgba(255,107,107,.35)}
+.tag.fb{color:#8fd0ff;border-color:rgba(120,190,255,.35);background:rgba(120,190,255,.08)}
+.fbacts{display:flex;gap:8px;margin-top:12px}
+.fbacts button{flex:1;padding:8px 0;border-radius:8px;border:1px solid #262b34;background:#151a20;
+  color:#cfd4dc;font-size:13px;cursor:pointer}
+.fbacts button[data-act=mirror]{border-color:rgba(255,107,44,.32);color:#ffb27a}
