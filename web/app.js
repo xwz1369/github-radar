@@ -113,7 +113,23 @@ const SYNONYM = {
 
 // 返回若干组：组内是「或」（搜 越狱 要能命中写 jailbreak 的英文仓库），
 // 组间是「与」（搜 剪贴板 备份 才要求两样都沾）。与 server.py 的 tokens() 同义。
+
+// 整句口语：分词之后每个词都太长，跟仓库文本永远对不上。
+// 这类话按「一句话 = 一组同义词」处理，命中任意一项就算匹配。
+const PHRASE = {
+  '不想装环境': ['docker', '装', '安装', 'deploy', '部署', '本地', '一键', 'install', 'container', 'local'],
+  '不用装环境': ['docker', '装', '安装', 'deploy', '部署', '本地', '一键', 'install', 'container', 'local'],
+  '不想折腾': ['一键', 'docker', 'install', 'deploy', '开箱即用', 'local', 'standalone'],
+  '免安装': ['standalone', 'portable', '单文件', 'offline', 'local', '免'],
+  '开箱即用': ['docker', '一键', 'install', 'deploy', 'self-host'],
+  '本地部署': ['local', '本地', 'deploy', 'docker', 'self-host'],
+  '一键部署': ['docker', '一键', 'deploy', 'install', 'compose'],
+  '不用登录': ['local', 'offline', '本地', '免'],
+};
+
 function tokenize(q) {
+  const compact = (q || '').replace(/\s+/g, '').toLowerCase();
+  if (PHRASE[compact]) return [PHRASE[compact]];
   const parts = (q || '').trim().toLowerCase().split(/[\s,，、/]+/).filter(Boolean);
   return parts.map((t) => [...new Set([t].concat(SYNONYM[t] || []))]);
 }

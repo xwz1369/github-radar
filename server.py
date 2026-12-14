@@ -45,6 +45,18 @@ SYNONYM = {
     "笔记": ["note", "笔记", "logseq", "obsidian"], "相册": ["photo", "相册", "immich"],
 }
 
+# 整句口语：分词后每个词都太长，跟仓库文本对不上（「不想装环境」曾是 0 条）。
+# 命中整句时按「一句话 = 一组同义词」处理，与 web/app.js 的 PHRASE 保持同一张表。
+PHRASE = {
+    "不想装环境": ["docker", "装", "安装", "deploy", "部署", "本地", "一键", "install", "container", "local"],
+    "不用装环境": ["docker", "装", "安装", "deploy", "部署", "本地", "一键", "install", "container", "local"],
+    "不想折腾": ["一键", "docker", "install", "deploy", "开箱即用", "local", "standalone"],
+    "免安装": ["standalone", "portable", "单文件", "offline", "local", "免"],
+    "开箱即用": ["docker", "一键", "install", "deploy", "self-host"],
+    "本地部署": ["local", "本地", "deploy", "docker", "self-host"],
+    "一键部署": ["docker", "一键", "deploy", "install", "compose"],
+    "不用登录": ["local", "offline", "本地", "免"],
+}
 
 def valid_id(rid):
     return bool(re.fullmatch(r"[\w.-]+/[\w.-]+", rid or ""))
@@ -220,6 +232,9 @@ def tokens(q):
     q = (q or "").strip().lower()
     if not q:
         return []
+    compact = re.sub(r"\s+", "", q)
+    if compact in PHRASE:
+        return [list(dict.fromkeys(PHRASE[compact]))]
     parts = [t for t in re.split(r"[\s,，、/]+", q) if t]
     return [list(dict.fromkeys([t] + SYNONYM.get(t, []))) for t in parts]
 
