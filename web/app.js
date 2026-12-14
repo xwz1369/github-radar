@@ -75,7 +75,11 @@ const DEV = (() => {
 })();
 
 function setView(v) {
-  state.view = v; state.cat = '全部'; state.sort = 'star';
+  // 切榜要连关键词一起清掉：否则在「今日新增」搜了 iOS 再点「好用榜」，
+  // 会拿旧关键词去过滤另一份数据，结果是整页空白，看着像榜单坏了。
+  state.view = v; state.cat = '全部'; state.sort = 'star'; state.q = '';
+  const qBox = $('#q');
+  if (qBox) qBox.value = '';
   const c = VIEWS[v];
   $('#brandSub').textContent = c.sub;
   $('#heroTitle').textContent = c.title;
