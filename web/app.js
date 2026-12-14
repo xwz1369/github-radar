@@ -339,6 +339,11 @@ function renderFallbackHint(show) {
   $('#fbGo').onclick = () => loadFallback(state.q);
 }
 
+// GitHub 描述里大量 :scissors: 这类 emoji 短码，原样显示很脏。
+function stripEmoji(s) {
+  return String(s || '').replace(/:[a-z0-9_+-]+:/gi, '').replace(/\s{2,}/g, ' ').trim();
+}
+
 function fbCard(it, i) {
   const url = it.html_url || `https://github.com/${it.full_name}`;
   const upd = (it.pushed_at || '').slice(0, 10);
@@ -349,7 +354,7 @@ function fbCard(it, i) {
         <span class="star">★ ${fmt(it.stargazers_count)}</span>
       </div>
       <h3>${esc(it.name)}</h3>
-      <p>${esc(it.description || '作者没有写描述。')}</p>
+      <p>${esc(stripEmoji(it.description) || '作者没有写描述。')}</p>
       <div class="tags">
         <span class="tag fb">来自全库</span>
         ${it.language ? `<span class="tag">${esc(it.language)}</span>` : ''}
@@ -791,8 +796,10 @@ function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTi
   const sort = u.searchParams.get('sort');
   const cat = u.searchParams.get('cat');
   const repo = u.searchParams.get('repo');
-  if (q) { state.q = q; const el = document.getElementById('q'); if (el) el.value = q; }
   setView(VIEWS[view] ? view : 'daily');
+  // q 必须在 setView 之后设：setView 会清空关键词（那是切榜时防串数据用的）。
+  // 分享链接 ?q=剪贴板 之前打开是空白页，就是被这一步吃掉了。
+  if (q) { state.q = q; const el = document.getElementById('q'); if (el) el.value = q; }
   if (sort && ['star', 'useful', 'new'].includes(sort) && !(view === 'useful' && sort === 'new')) {
     state.sort = sort;
     document.querySelectorAll('.sortbtns button').forEach((b) => b.classList.toggle('on', b.dataset.sort === sort));
