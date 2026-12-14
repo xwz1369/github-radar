@@ -53,7 +53,24 @@ NOISE_PATTERNS = [
     r"\bcheat\b", r"\bhack(ed|ing)?\b", r"mod menu", r"follow bot", r"\bcrack(ed)?\b",
     r"\bkeygen\b", r"free download", r"latest version", r"serial key", r"torrent",
     r"download (the )?latest", r"generator 20\d\d", r"boost ?speed 20\d\d",
+    # 假下载站：没有源码，靠「官方下载 / 已验证文件」这类话术勾人
+    r"download hub", r"official download", r"verified files",
 ]
+
+
+def _keyword_list(desc):
+    """描述是不是一串逗号堆起来的关键词，而不是句子。
+
+    典型样本：``dota2, dota2helper, Dota2help, dotahelper, dota2guide, ...``
+    SEO 农场就靠这个让搜索命中。判断依据：逗号切出的片段 >= 6 个、平均长度很短、
+    且没有任何一句带句号（真句子几乎总会有标点或长片段）。
+    """
+    if not desc:
+        return False
+    parts = [p.strip() for p in desc.split(",") if p.strip()]
+    if len(parts) < 6 or any("." in p for p in parts):
+        return False
+    return sum(len(p) for p in parts) / len(parts) < 18
 
 DIFF_EASY = "直接下载使用"
 DIFF_MID = "需要简单配置"
@@ -191,6 +208,12 @@ def is_noise(item):
     for p in NOISE_PATTERNS:
         if re.search(p, blob):
             return True
+    # 批量 fork 农场：同一模板换个号发一遍 ``-Enhanced``，描述固定是
+    # ``Unofficial enhanced fork of <原项目>``。它们不是新项目，只是复制品。
+    if "-enhanced" in item["id"].lower() and "fork of" in (item["desc_en"] or "").lower():
+        return True
+    if _keyword_list(item["desc_en"]):
+        return True
     # 空描述 + 无语言 + 高 star：典型刷星壳
     if not item["desc_en"] and not item["lang"] and item["star"] >= 30:
         return True
