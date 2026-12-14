@@ -318,5 +318,85 @@
   "shegongkuAPI/sgk-api-docs": {
     "title": "泄露数据查询 API 文档",
     "desc": "自称聚合百亿级泄露数据、提供查询 API 的文档；数据来源与合法性无法核实，仅供参考了解。"
+  },
+  "SophonticAI/Geometric-Reasoner-124M": {
+    "title": "Geometric Reasoner 124M：论文、权重与反事实评测",
+    "desc": "一套 1.24 亿参数的几何推理研究发布：论文系列、推理用 checkpoint，以及配套的计数器事实评估工具。"
+  },
+  "seg6/underlay": {
+    "title": "underlay：把 Linux 当成 Mac 上的一个 App",
+    "desc": "在 Apple 芯片 Mac 上以单个应用的方式跑原生 Arch Linux ARM，全屏运行，不用再开个虚拟机窗口。"
+  },
+  "SecFathy/instinct-opencode-gateway": {
+    "title": "把 Telegram 机器人包装成 OpenAI 兼容模型",
+    "desc": "一个 OpenAI 兼容网关，把 Instinct 这个 Telegram 机器人当成模型暴露出来，让 OpenCode 一类工具直接调用。"
+  },
+  "ahmtsahin/pc-aquarium": {
+    "title": "你的每个进程都是鱼：桌面水族箱壁纸",
+    "desc": "Rust 写的动态壁纸：电脑上跑着的每个程序都是一条鱼，Windows、macOS、Linux 三端都有。"
+  },
+  "lean-cn-law/lean-cn-law": {
+    "title": "中国成文法的 Lean 4 形式化与机器验证",
+    "desc": "作者称这是中国首个面向成文法体系的开源 Lean 4 形式化项目，把法条写成可被机器检查的证明。"
+  },
+  "pyl312/pcb-knowledge-agent": {
+    "title": "知识库增强的 PCB 设计 agent",
+    "desc": "给 PCB 设计配一个检索增强的智能体，用来查规范、选型和回答设计问题。"
+  },
+  "LightningTruss/Uncensored-AI-Generation": {
+    "title": "无限制图像与视频生成（推广页）",
+    "desc": "描述本质是导流到外部站点的推广文案，仓库里没有可核实的技术内容。"
+  },
+  "priyankavergadia/fde-cookbook": {
+    "title": "FDE 手册：30 个能跑通的 AI 系统设计配方",
+    "desc": "面向 Forward Deployed Engineer：12 月里每天一个 AI 系统设计配方，配可运行的应用，另附客户沟通技巧。"
+  },
+  "iliaoke/AntiGravity-Unlocked": {
+    "title": "解除 Google Antigravity 的地区限制",
+    "desc": "跨平台解锁工具，覆盖 Windows 11、macOS、Linux/WSL2 下的桌面客户端、agy CLI、VSCode 扩展与 Remote SSH。"
+  },
+  "blosmo/holodisc": {
+    "title": "用普通刻录机烧出真 3D 彩虹全息",
+    "desc": "macOS / Windows 上的免费开源应用，用普通 USB 刻录机把 3D 彩虹全息图烧到空白蓝光或 DVD 盘上。"
+  },
+  "matheusmongarde/rito": {
+    "title": "给律所的开源业务系统（葡萄牙语）",
+    "desc": "律师事务所在线系统：期限、案件（接 DataJud / DJEN）、客户、WhatsApp、日程、财务与官网，免费开源，界面为葡萄牙语。"
+  },
+  "future-agi/omega": {
+    "title": "omega：长时间自改进的 agent 框架",
+    "desc": "Apache-2.0 的开源框架，面向长时间运行、能自我改进的自主智能体以及智能体团队协作。"
+  },
+  "lonely-dance-lab/viral-topic-distill": {
+    "title": "爆款选题蒸馏：抓热评，出选题",
+    "desc": "抓 YouTube、TikTok、Reddit 的爆款内容与热评，一键产出带依据的选题；有网页版，也提供 Agent 技能。"
+  },
+  "ThinkOffApp/tensorfold-android": {
+    "title": "TensorFold 安卓版：手机上离线跑 35B",
+    "desc": "安卓上完全离线跑 Qwen4-35B-A3B，走手机 GPU 的 Vulkan 后端；应用 AGPL-3.0，推理引擎 Apache 2.0。"
+  },
+  "thita-ai/take-home-assignments": {
+    "title": "170 家公司的真实 take-home 作业",
+    "desc": "收集 Anthropic、OpenAI、Stripe、Databricks、Airbnb 等 170 家公司的真实笔试题，配练习任务与可运行环境。"
+  },
+  "facebookresearch/brain-perception-decoder": {
+    "title": "从 fMRI 重建长视频、声音与语言",
+    "desc": "Meta 的脑感知解码研究：用 fMRI 信号重建较长的视频内容，并还原听到的声音与语言。"
+  },
+  "portable-markdown/spec": {
+    "title": "Portable Markdown（PMD）格式规范",
+    "desc": "定义一个文档只用一个文本文件就能承载的格式规范，即 PMD。"
+  },
+  "ucwxb/Real2Sim-Anything": {
+    "title": "视频转 OpenUSD：真实到仿真",
+    "desc": "把视频重建为 OpenUSD 资产，配合 API 引导的场景精修，并在 Newton Harbor 任务上做模型 rollout。"
+  },
+  "proofofbots/cloudflare-challenge-solver": {
+    "title": "基于 V8 沙箱的 Cloudflare 挑战页求解",
+    "desc": "在 V8 沙箱里执行挑战页脚本、通过 Cloudflare Challenge 的求解器。"
+  },
+  "MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark": {
+    "title": "单台 DGX Spark 上跑 GLM-5.3-Flash",
+    "desc": "用 TensorFold 的原生 Zig/CUDA 引擎，在单台 NVIDIA DGX Spark 上以 EXL3 2.33bpw 量化运行 GLM-5.3-Flash。"
   }
 }
