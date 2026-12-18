@@ -11,6 +11,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import datetime as dt
@@ -55,6 +56,44 @@ NOISE_PATTERNS = [
     r"download (the )?latest", r"generator 20\d\d", r"boost ?speed 20\d\d",
     # 假下载站：没有源码，靠「官方下载 / 已验证文件」这类话术勾人
     r"download hub", r"official download", r"verified files",
+]
+
+
+# —— 三类「页面装成开源项目、其实是引流」的仓库 ——
+# 它们描述写得像正经软件，lang/topics 也照填，只有 README 露馅，所以在 build 里对
+# 描述含 windows 的条目额外抽一次 README 头部来判（见 software_page_verdict）。
+PROMO_HINT = re.compile(
+    r"\bnsfw\b|\buncensored\b|\b18\+|\badult\b|\bgirlfriend\b|\bhotstuff\b"
+    r"|\bpercent[- ]of\b|\bunlock\s+1\d\d\s*%",
+    re.I,
+)
+# 主页不是项目主页，而是一个「跳到本站」的短链：/g/<owner>/<repo> 这类跳板
+REDIRECT_HOMEPAGE = re.compile(r"/g/github\.com|//[^/]+/(g|go|out|to|r)/", re.I)
+SOFTWARE_PAGE_HINT = re.compile(r"\bwindows\b", re.I)
+
+# 模板一：假软件目录页。「某某软件 on Windows 10/11」标题 + Status/Windows/Type-Reference
+# 徽章 + 下载按钮指向 <账号>.github.io/<仓库>/，星级故意压在 190–240 的窄带里。
+README_FAKE = [
+    re.compile(r"badge/Type-Reference", re.I),
+    re.compile(r"badge/Windows-10%20%7C%2011", re.I),
+    re.compile(r"<h1[^>]*>[^<]*\b(for|on)\s+windows\s*10\s*[/|]\s*11", re.I),
+    re.compile(r"github\.io/[a-z0-9._-]+/", re.I),
+    re.compile(r"Grab the Installer|Open reference page|Download for Windows|reference page", re.I),
+]
+# 模板二：把已有项目（Sunshine、ReShade、RawAccel、OBS…）的介绍改写成下载页：
+# banner + Platform: Windows 徽章 + 加粗的「Download the Windows application」。
+README_CLONE = [
+    re.compile(r"badge/platform-Windows|\[!\[Platform:\s*Windows\]", re.I),
+    re.compile(r"\*\*Download the Windows application\*\*", re.I),
+    re.compile(r"is a (free, )?open-source Windows .{0,60}application", re.I),
+    re.compile(r"It provides a centralized interface for", re.I),
+]
+# 模板三：盗版游戏/商业软件诱饵。README 只有下载按钮、解压密码和网盘短链。
+README_WAREZ = [
+    re.compile(r"installation button|click the (download|installation) button", re.I),
+    re.compile(r"unpack its contents|extract the archive", re.I),
+    re.compile(r"\*\*password:?\*\*\s*`", re.I),
+    re.compile(r"gistgithub|ibb\.co/|mega\.nz|workupload|pixeldrain", re.I),
 ]
 
 
@@ -200,7 +239,57 @@ def norm(repo):
         "license": lic,
         "issues": repo.get("open_issues_count", 0),
         "archived": bool(repo.get("archived")),
+        "size": repo.get("size", 0),
     }
+
+
+def star_velocity(item):
+    """每天涨多少星。创建时间按小时兜底，避免新仓库除零算出无穷大。"""
+    try:
+        t = dt.datetime.fromisoformat((item.get("created_at") or "").replace("Z", "+00:00"))
+    except Exception:
+        return 0.0
+    hours = max((dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 3600, 1.0)
+    return (item.get("star") or 0) / hours * 24
+
+
+def readme_head(item, timeout=12, tries=3):
+    """取 README 前 4KB。raw.githubusercontent 按出口 IP 限流，403/429 就退让重试。"""
+    url = f"https://raw.githubusercontent.com/{item['id']}/HEAD/README.md"
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers=gh_headers("text/plain"))
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read(4000).decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return ""
+            if e.code in (403, 429):
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            return None
+        except Exception:
+            time.sleep(1.0 * (attempt + 1))
+    return None
+
+
+def software_page_verdict(item):
+    """描述像 Windows 软件页的条目，抽一次 README：同时命中两条模板特征才判假。
+    宁可漏掉一条，也不误杀真项目；README 抓不到时保守放行。"""
+    head = readme_head(item)
+    if head is None:
+        return None
+    if head == "":
+        return "README 不存在（空壳仓库）"
+    head = head[:2000]
+    for patterns, why in (
+        (README_FAKE, "假软件目录页（README 是站外下载引流文案，没有源码说明）"),
+        (README_CLONE, "假冒上游项目的下载页（README 改写成 Windows 应用介绍，仓库没有对应源码）"),
+        (README_WAREZ, "盗版软件/游戏诱饵页（README 只有下载按钮和解压密码）"),
+    ):
+        if sum(1 for p in patterns if p.search(head)) >= 2:
+            return why
+    return None
 
 
 def is_noise(item):
@@ -211,6 +300,18 @@ def is_noise(item):
     # 批量 fork 农场：同一模板换个号发一遍 ``-Enhanced``，描述固定是
     # ``Unofficial enhanced fork of <原项目>``。它们不是新项目，只是复制品。
     if "-enhanced" in item["id"].lower() and "fork of" in (item["desc_en"] or "").lower():
+        return True
+    # 仓库名就叫 .github：整个仓库只是一页 README，装成某个软件的主页
+    if item["name"].lower() == ".github":
+        return True
+    # 描述里直接挂 NSFW/擦边/「解锁 1xx%」话术的，不是工具
+    if PROMO_HINT.search(item["desc_en"] or ""):
+        return True
+    # 刷星 + 空壳：一天内冲到 300★ 以上，仓库体积却不到 200 KB（连一份 README 都装不下）
+    if star_velocity(item) >= 300 and (item.get("size") or 0) < 200:
+        return True
+    # 主页是「跳到本站」的短链跳板
+    if REDIRECT_HOMEPAGE.search(item.get("homepage") or ""):
         return True
     if _keyword_list(item["desc_en"]):
         return True
@@ -328,6 +429,23 @@ def build(hours=168, min_stars=15):
     hidden = set(manual.get("_hidden", []))
     noise = [dict(i, why="噪声/黑名单") for i in items if is_noise(i) or i["id"] in hidden]
     clean = [i for i in items if not is_noise(i) and i["id"] not in hidden]
+
+    # 页面引流类假仓库：描述干净、lang/topics 照填、star 压在 190–240 的窄带里，
+    # 全靠 README 露馅。只对描述含 windows 的条目抽一次 README（每天 20–40 条，
+    # 串行 + 退让重试，raw.githubusercontent 会按出口 IP 限流）。
+    flagged = {}
+    suspects = [it for it in clean if SOFTWARE_PAGE_HINT.search(it.get("desc_en") or "")]
+    for it in suspects[:40]:
+        why = software_page_verdict(it)
+        time.sleep(0.3)
+        if why:
+            flagged[it["id"]] = why
+    if flagged:
+        known = {n["id"] for n in noise}
+        noise += [dict(i, why=flagged[i["id"]]) for i in items
+                  if i["id"] in flagged and i["id"] not in known]
+        clean = [i for i in clean if i["id"] not in flagged]
+
     before_cluster = len(clean)
     clean = cluster(clean)
     clustered = before_cluster - len(clean)
