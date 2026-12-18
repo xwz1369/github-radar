@@ -14,3 +14,16 @@ bytecool2/hofa-iq-series
 bettydutta/universal-audio-luna
 Carvalhomark529/movie-magic-scheduling
 joan-avci616/uad-neve-1073-preamp-eq
+# 2026-12-18 第二轮：冒充开源项目主页（OBS/ReShade/SpecialK/RawAccel/Magpie/Sunshine 等）
+loris23-byte/windows-app-volume-mixer
+Loop16-art/specialk-windows-game-mod-framework
+flux1811/universal-x86-tuning-utility
+veda72/rawaccel-windows
+teakcode5699/reshade-post-processing
+Vigil090/obs-studio
+tilt74/windows-timer-resolution
+wisp17-afk/magpie-window-upscaler
+Juno-24/sunshine-game-stream-host
+# 2026-12-18 第二轮：假软件目录页
+ShellSouth8017/autodesk-mudbox-2026
+mromanov1551/heidisql-portable-12
