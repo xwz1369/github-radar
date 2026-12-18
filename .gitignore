@@ -5,6 +5,10 @@ data/*
 !data/useful.json
 # 机翻的中文简介是人工成果，必须进仓库，否则每次 Actions 重建都会退回英文
 !data/zh.json
+# 人工下架清单：巡检发现假货后一行一个加进来，必须进仓库，CI 才拦得住
+!data/exclude.txt
+# 每周巡检报告：issue 正文就是它，留档便于对照「哪天清掉了什么」
+!data/patrol-report.md
 __pycache__/
 *.pyc
 .venv/

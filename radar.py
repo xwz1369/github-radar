@@ -433,7 +433,7 @@ def build(hours=168, min_stars=15):
 
     manual = load_cards()
     zhmap = load_zh()
-    hidden = set(manual.get("_hidden", []))
+    hidden = set(manual.get("_hidden", [])) | load_exclude()
     noise = [dict(i, why="噪声/黑名单") for i in items if is_noise(i) or i["id"] in hidden]
     clean = [i for i in items if not is_noise(i) and i["id"] not in hidden]
 
@@ -448,14 +448,17 @@ def build(hours=168, min_stars=15):
     def _suspect_rank(it):
         desc_hit = 2 if SOFTWARE_PAGE_HINT.search(it.get("desc_en") or "") else 0
         hp = it.get("homepage") or ""
-        hp_hit = 2 if re.search(
-            r"^https?://" + re.escape(it["owner"]) + r"\.github\.io/", hp, re.I) else 0
+        hp_hit = 0
+        if re.search(r"^https?://" + re.escape(it["owner"]) + r"\.github\.io/", hp, re.I):
+            # 主页是自己账号下的 github.io 页面、又零 fork、星数还过了百：
+            # 这是「README 引流页 + 下载按钮」那一套的签名，排最高优先级抽检
+            hp_hit = 3 if (it.get("forks") or 0) == 0 and (it.get("star") or 0) >= 100 else 2
         fork_odd = 1 if (it.get("star") or 0) >= 100 and (it.get("forks") or 0) <= 1 else 0
         return max(desc_hit, hp_hit, fork_odd)
 
     suspects = [(r, it) for it in clean if (r := _suspect_rank(it)) > 0]
     suspects.sort(key=lambda x: (-x[0], -(x[1].get("star") or 0)))
-    for _, it in suspects[:70]:
+    for _, it in suspects[:90]:
         why = software_page_verdict(it)
         time.sleep(0.3)
         if why:
@@ -675,6 +678,24 @@ def apply_history(items):
             it["star_delta"] = None
     with open(_snap_path(today), "w", encoding="utf-8") as f:
         json.dump({i["id"]: i["star"] for i in items}, f, ensure_ascii=False)
+
+
+def load_exclude():
+    """人工下架清单：data/exclude.txt，一行一个 owner/repo。
+
+    巡检报告里列出可疑条目后，把要下架的复制进这个文件，下次跑就会连同历史
+    条目一起从榜上消失；比改规则安全，误判时删掉一行即可恢复。
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exclude.txt")
+    if not os.path.exists(path):
+        return set()
+    out = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            if line:
+                out.add(line)
+    return out
 
 
 def load_cards():

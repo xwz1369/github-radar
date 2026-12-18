@@ -1,0 +1,70 @@
+name: weekly-patrol
+
+# 每周一北京时间 09:00（UTC 01:00）把线上榜单重扫一遍，看有没有漏上架的假货。
+# radar.py 管「进榜前」拦截，这里管「已经进榜」的兜底：对方会换描述、换模板重发，
+# 入榜时的规则未必还认得它，所以每周拿用户真正打开的那份页面数据再审一次。
+# 手动触发：Actions 页面点 Run workflow，或 `gh workflow run weekly-patrol`。
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-patrol
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  patrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 扫线上榜单
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          python3 patrol.py | tee /tmp/patrol.log
+          echo "SUSPECTS=$(grep -oE 'SUSPECTS=[0-9]+' /tmp/patrol.log | cut -d= -f2)" >> "$GITHUB_ENV"
+
+      - name: 提交巡检报告
+        run: |
+          if git diff --quiet -- data/patrol-report.md; then
+            echo "报告没有变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "radar-bot"
+          git config user.email "radar@local"
+          git add data/patrol-report.md
+          git commit -m "patrol: 每周巡检报告 $(TZ=Asia/Shanghai date +%F)"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+
+      - name: 发现可疑条目就开 issue
+        if: env.SUSPECTS != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          week=$(TZ=Asia/Shanghai date +%G-W%V)
+          title="巡检 $week：发现 $SUSPECTS 条可疑条目"
+          gh label create patrol --color B60205 --description "每周榜单巡检" 2>/dev/null || true
+          if gh issue list --label patrol --state open --search "$week in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "本周已经开过 issue，跳过"
+            exit 0
+          fi
+          {
+            cat data/patrol-report.md
+            echo
+            echo "---"
+            echo "下架方式：把要下架的 owner/repo 一行一个加进 \`data/exclude.txt\`，然后手动触发 daily-refresh（一旦进了清单，之后每天都拦着，删掉那行就恢复）。"
+          } > /tmp/issue.md
+          gh issue create --title "$title" --label patrol --body-file /tmp/issue.md

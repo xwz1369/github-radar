@@ -1,0 +1,16 @@
+# 人工下架清单：一行一个 owner/repo，# 后面是注释。
+# 巡检报告（data/patrol-report.md）里确认有问题的仓库复制到这里即可。
+# 2026-12-18 巡检发现：192★/0 fork、README 是「<软件名> for Windows 10/11」下载引流页的同一批
+abenagunes/altium-designer
+New-true-node/dassault-abaqus-standard-2024
+softbranchsun422/ansys-icepak-2024-r2
+Hubcoolstack/bruker-topspin
+light-deploy-stone/spss-statistics-29
+rajivsolutions/impact-soundworks-shreddage-3-stratus
+bearhawk2006/mikrotik-winbox
+chopratomas99/imaris
+davidmorales1987/uad-pultec-passive-eq
+bytecool2/hofa-iq-series
+bettydutta/universal-audio-luna
+Carvalhomark529/movie-magic-scheduling
+joan-avci616/uad-neve-1073-preamp-eq
