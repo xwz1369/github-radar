@@ -281,6 +281,9 @@ def software_page_verdict(item):
         return None
     if head == "":
         return "README 不存在（空壳仓库）"
+    # 只有十几字节的 README（常见是一个标题或一句推广语），配上高星就是空壳
+    if len(head.strip()) < 80:
+        return "README 只有寥寥几行（空壳仓库）"
     head = head[:2000]
     for patterns, why in (
         (README_FAKE, "假软件目录页（README 是站外下载引流文案，没有源码说明）"),
@@ -312,6 +315,10 @@ def is_noise(item):
         return True
     # 主页是「跳到本站」的短链跳板
     if REDIRECT_HOMEPAGE.search(item.get("homepage") or ""):
+        return True
+    # 空仓库：GitHub 的 size 是 KB，0 表示连一个文件都没提交过，
+    # 这种仓库还能攒到几十上百星，只可能是刷的
+    if (item.get("size") or 0) == 0 and (item.get("star") or 0) >= 50:
         return True
     if _keyword_list(item["desc_en"]):
         return True
