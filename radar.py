@@ -434,8 +434,21 @@ def build(hours=168, min_stars=15):
     # 全靠 README 露馅。只对描述含 windows 的条目抽一次 README（每天 20–40 条，
     # 串行 + 退让重试，raw.githubusercontent 会按出口 IP 限流）。
     flagged = {}
-    suspects = [it for it in clean if SOFTWARE_PAGE_HINT.search(it.get("desc_en") or "")]
-    for it in suspects[:40]:
+    # 只按「描述提到 Windows」挑样本会漏人：这个家族有大量条目的描述只有
+    # 「…for film and game composers」这种正常话术，Windows 藏在 README 里；
+    # 它们的共同点是主页挂 <账号>.github.io/<仓库>/、以及 100★ 以上却 0 fork。
+    # 真项目几乎不会只有 star 没有 fork，所以把这条也当成抽检理由。
+    def _suspect_rank(it):
+        desc_hit = 2 if SOFTWARE_PAGE_HINT.search(it.get("desc_en") or "") else 0
+        hp = it.get("homepage") or ""
+        hp_hit = 2 if re.search(
+            r"^https?://" + re.escape(it["owner"]) + r"\.github\.io/", hp, re.I) else 0
+        fork_odd = 1 if (it.get("star") or 0) >= 100 and (it.get("forks") or 0) <= 1 else 0
+        return max(desc_hit, hp_hit, fork_odd)
+
+    suspects = [(r, it) for it in clean if (r := _suspect_rank(it)) > 0]
+    suspects.sort(key=lambda x: (-x[0], -(x[1].get("star") or 0)))
+    for _, it in suspects[:70]:
         why = software_page_verdict(it)
         time.sleep(0.3)
         if why:
